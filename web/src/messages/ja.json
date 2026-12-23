@@ -1,0 +1,16 @@
+{
+  "app.title": "Synapse AI",
+  "app.tagline": "設計判断とその根拠資料を、出典付きで検索できます。",
+  "spike.button": "レビュー待ちを表示",
+  "spike.clicked": "{count, plural, other {#件のレビュー待ち}}",
+  "spike.table.caption": "意思決定の一覧(サンプル)",
+  "spike.table.decision": "意思決定",
+  "spike.table.status": "ステータス",
+  "spike.table.rationale": "判断根拠",
+  "spike.row1.decision": "監査ログにPostgreSQLを採用",
+  "spike.row1.status": "レビュー待ち",
+  "spike.row1.rationale": "文書に明記",
+  "spike.row2.decision": "検索に独自のBM25を実装",
+  "spike.row2.status": "置き換え済み",
+  "spike.row2.rationale": "AIによる推定"
+}

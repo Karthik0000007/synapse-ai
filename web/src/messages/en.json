@@ -1,0 +1,16 @@
+{
+  "app.title": "Synapse AI",
+  "app.tagline": "Search engineering decisions and their evidence, with citations.",
+  "spike.button": "Show pending reviews",
+  "spike.clicked": "{count, plural, one {# pending review} other {# pending reviews}}",
+  "spike.table.caption": "Decisions (sample)",
+  "spike.table.decision": "Decision",
+  "spike.table.status": "Status",
+  "spike.table.rationale": "Basis / rationale",
+  "spike.row1.decision": "Use PostgreSQL for the audit log",
+  "spike.row1.status": "Pending review",
+  "spike.row1.rationale": "Documented",
+  "spike.row2.decision": "Implement our own BM25 for search",
+  "spike.row2.status": "Superseded",
+  "spike.row2.rationale": "Inferred by AI"
+}
