@@ -1,0 +1,113 @@
+[project]
+name = "synapse"
+version = "0.1.0"
+description = "Synapse AI: bilingual engineering-decision knowledge base with verified citations"
+requires-python = "==3.12.*"
+license = "Apache-2.0"
+# Exact pins. uv.lock pins the transitive set.
+dependencies = [
+    "fastapi==0.168.4",
+    "uvicorn[standard]==0.58.0",
+    "sqlalchemy[asyncio]==2.1.10",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "celery[redis]==5.7.0",
+    "redis==8.2.1",
+    "alembic==1.20.1",
+    "psycopg[binary]==3.3.10",
+    "pgvector==0.5.1",
+    "httpx==0.29.0",
+    "argon2-cffi==25.1.0",
+    "typer==0.29.5",
+    "sudachipy==0.7.0",
+    "sudachidict-core==20261015",
+    "pyyaml==6.0.5",
+]
+
+[project.scripts]
+synapse-admin = "synapse.admin:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "hypothesis==6.177.3",
+    "ruff==0.17.8",
+    "mypy==2.5.0",
+    "import-linter==2.18",
+    "pip-audit==2.10.1",
+    "types-pyyaml==6.0.12.20261220",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">=0.14.0"
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: tests that spawn processes or take more than a few seconds",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC", "DTZ", "PT"]
+ignore = [
+    "RUF001", "RUF002", "RUF003", # Japanese full-width characters are intentional
+]
+
+[tool.ruff.lint.per-file-ignores]
+# S608: table names in tests come from the catalogue. PT012/PT018: multi-step DB assertions.
+"tests/**" = ["S101", "S105", "S106", "S311", "S608", "PT012", "PT018"]
+"migrations/**" = ["E501"]
+
+# ---------------------------------------------------------------- mypy
+# The whole package is type-checked here. `make lint` additionally runs
+# `mypy --strict` on domain, extraction, retrieval and answering (PLAN.md Task 1 Step 5).
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["synapse"]
+plugins = ["pydantic.mypy"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "kombu.*", "pgvector.*", "sudachipy.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- import-linter
+[tool.importlinter]
+root_package = "synapse"
+
+[[tool.importlinter.contracts]]
+name = "domain imports nothing else from synapse"
+type = "forbidden"
+source_modules = ["synapse.domain"]
+forbidden_modules = [
+    "synapse.config", "synapse.admin", "synapse.db", "synapse.text", "synapse.ingestion",
+    "synapse.llm", "synapse.extraction", "synapse.knowledge", "synapse.retrieval",
+    "synapse.answering", "synapse.api", "synapse.worker", "synapse.observability",
+]
+
+[[tool.importlinter.contracts]]
+name = "retrieval and answering never import ingestion"
+type = "forbidden"
+source_modules = ["synapse.retrieval", "synapse.answering"]
+forbidden_modules = ["synapse.ingestion"]
