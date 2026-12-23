@@ -1,0 +1,16 @@
+# Keep the build context small and free of secrets and host-built artefacts.
+.git
+.env
+**/.venv
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/.hypothesis
+**/.import_linter_cache
+**/node_modules
+web/.next
+**/*.tsbuildinfo
+.cache
+evaluation/.cache
+docs
