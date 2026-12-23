@@ -1,0 +1,10 @@
+{
+  "name": "adr001-add-adr-log.md",
+  "path": "docs/architecture-decisions/adr001-add-adr-log.md",
+  "sha": "8ad0fa37481043a1cd55c78d535268791b6157b4",
+  "size": 512,
+  "type": "file",
+  "encoding": "base64",
+  "content": "LS0tCmlkOiBhZHJzLWFkcjAwMQp0aXRsZTogJ0FEUjAwMTogQXJjaGl0ZWN0\ndXJlIERlY2lzaW9uIFJlY29yZCAoQURSKSBsb2cnCmRlc2NyaXB0aW9uOiBB\ncmNoaXRlY3R1cmUgRGVjaXNpb24gUmVjb3JkIChBRFIpIGxvZ3MgYXMgYSBy\nZWZlcmVuY2UgcG9pbnQgZm9yIHRoZSB0ZWFtCi0tLQoKIyMgRGVjaXNpb24K\nCkEgZGVjaXNpb24gd2FzIG1hZGUgdG8gc3RvcmUgQURScyBpbiBhIGxvZyBp\nbiB0aGUgcHJvamVjdCByZXBvc2l0b3J5LgoKIyMgRGlzY3Vzc2lvbgoKVGhl\ncmUgaXMgYSBuZWVkIHRvIHN0b3JlIGJpZyBkZWNpc2lvbnMgbWFkZSBpbiBh\nIGxvZyBhcyBhIHJlZmVyZW5jZSBwb2ludCBmb3IKdGhlIHRlYW0sIGhlbHAg\nd2l0aCBvbmJvYXJkaW5nIG5ldyBtZW1iZXJzLCBhbmQgZ2l2ZSBjb250ZXh0\nIHRvIG90aGVycyBpbnRlcmVzdGVkCmluIHRoZSBwcm9qZWN0LgoKIyMgUmlz\na3MKClBlb3BsZSBzdG9wIGFkZGluZyBBRFJzIHRvIHRoZSBsb2cgYW5kIGNv\nbnRleHQgZ2V0cyBsb3N0Lgo=\n",
+  "html_url": "https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr001-add-adr-log.md"
+}

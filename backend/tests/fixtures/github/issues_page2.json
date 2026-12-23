@@ -1,0 +1,27 @@
+{
+  "_note": "Synthetic fixture in the shape of the GitHub REST API (v2022-11-28). Not recorded from a real repository; logins are placeholders.",
+  "items": [
+    {
+      "url": "https://api.github.com/repos/acme/widgets/issues/4",
+      "html_url": "https://github.com/acme/widgets/issues/4",
+      "number": 4,
+      "title": "Decide on the log retention period",
+      "state": "closed",
+      "user": {
+        "login": "octocat",
+        "id": 1,
+        "type": "User"
+      },
+      "labels": [
+        {
+          "name": "architecture"
+        }
+      ],
+      "comments": 0,
+      "created_at": "2026-11-01T09:00:00Z",
+      "updated_at": "2026-12-15T10:00:00Z",
+      "body": "Retention: 400 days because of audit rules.",
+      "author_association": "MEMBER"
+    }
+  ]
+}

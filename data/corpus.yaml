@@ -1,0 +1,27 @@
+# Public repositories imported into the demo organisation (PLAN.md Task 5, ADR-0004).
+# Each licence was checked with the GitHub licence API on 2026-12-22. Add a repository only
+# after checking and recording its licence here and in docs/adr/0004-corpus-and-licences.md.
+repositories:
+  - repo: backstage/backstage
+    licence: Apache-2.0
+    purpose: "Public demo corpus: architecture decision records (incl. ADR013 -> ADR014 supersession)"
+    paths: [docs/architecture-decisions]
+    exclude: ["adr000-template.md"]
+    issues: false      # ~30,000 issues/PRs: far beyond what the demo needs
+    pulls: false
+
+  - repo: thomvaill/log4brains
+    licence: Apache-2.0
+    purpose: "Public demo corpus: architecture decision records"
+    paths: [docs/adr]
+    exclude: ["template.md", "README.md"]
+    issues: false
+    pulls: false
+
+  - repo: alphagov/govuk-aws
+    licence: MIT
+    purpose: "Public demo corpus: architecture decision records (archived repository)"
+    paths: [docs/architecture/decisions]
+    exclude: []
+    issues: false
+    pulls: false

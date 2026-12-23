@@ -1,0 +1,42 @@
+[
+  {
+    "html_url": "https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr000-template.md",
+    "sha": "267eceab447144637a3d098f932b0d4e22a39879",
+    "type": "file",
+    "download_url": "https://raw.githubusercontent.com/backstage/backstage/master/docs/architecture-decisions/adr000-template.md",
+    "size": 1165,
+    "path": "docs/architecture-decisions/adr000-template.md",
+    "name": "adr000-template.md",
+    "url": "https://api.github.com/repos/backstage/backstage/contents/docs/architecture-decisions/adr000-template.md?ref=master"
+  },
+  {
+    "html_url": "https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/adr001-add-adr-log.md",
+    "sha": "8ad0fa37481043a1cd55c78d535268791b6157b4",
+    "type": "file",
+    "download_url": "https://raw.githubusercontent.com/backstage/backstage/master/docs/architecture-decisions/adr001-add-adr-log.md",
+    "size": 512,
+    "path": "docs/architecture-decisions/adr001-add-adr-log.md",
+    "name": "adr001-add-adr-log.md",
+    "url": "https://api.github.com/repos/backstage/backstage/contents/docs/architecture-decisions/adr001-add-adr-log.md?ref=master"
+  },
+  {
+    "html_url": "https://github.com/backstage/backstage/blob/master/docs/architecture-decisions/index.md",
+    "sha": "eddbdbe81e030d2ee9e03682a9592ce2c34e6e93",
+    "type": "file",
+    "download_url": "https://raw.githubusercontent.com/backstage/backstage/master/docs/architecture-decisions/index.md",
+    "size": 1411,
+    "path": "docs/architecture-decisions/index.md",
+    "name": "index.md",
+    "url": "https://api.github.com/repos/backstage/backstage/contents/docs/architecture-decisions/index.md?ref=master"
+  },
+  {
+    "name": "images",
+    "path": "docs/architecture-decisions/images",
+    "sha": "0000000000000000000000000000000000000000",
+    "size": 0,
+    "type": "dir",
+    "html_url": "",
+    "download_url": null,
+    "url": ""
+  }
+]

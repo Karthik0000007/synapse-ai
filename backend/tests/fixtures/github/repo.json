@@ -1,0 +1,8 @@
+{
+  "name": "backstage",
+  "full_name": "acme/widgets",
+  "default_branch": "master",
+  "license": {
+    "spdx_id": "Apache-2.0"
+  }
+}
