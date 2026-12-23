@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - name: Prepare environment
+        run: cp .env.example .env
+      - name: Start PostgreSQL and Redis
+        run: docker compose up -d --wait db redis
+      - name: Install dependencies
+        working-directory: backend
+        run: uv sync --frozen --python 3.12
+      - name: Lint (ruff, mypy, mypy --strict core, import-linter)
+        run: make lint-backend
+      - name: Tests
+        working-directory: backend
+        run: uv run pytest
+      - name: Dependency audit (Python)
+        working-directory: backend
+        run: |
+          uv export --frozen --no-hashes --no-emit-project > /tmp/requirements.txt
+          uv run pip-audit --strict -r /tmp/requirements.txt
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npx next build
+      - name: Dependency audit (npm)
+        run: npm audit --audit-level=high
