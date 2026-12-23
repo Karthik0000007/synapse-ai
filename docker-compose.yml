@@ -1,0 +1,131 @@
+# `make up` starts everything. db and redis are published on 127.0.0.1 only.
+# Values come from .env (interpolation). Each service receives only the credentials it
+# needs: the API never sees the owner or worker passwords, nor the GitHub token.
+name: synapse
+
+x-common-env: &common-env
+  SYNAPSE_DB_HOST: db
+  SYNAPSE_DB_PORT: "5432"
+  SYNAPSE_DB_NAME: ${SYNAPSE_DB_NAME:-synapse}
+  SYNAPSE_REDIS_URL: redis://redis:6379/0
+  SYNAPSE_LOG_LEVEL: ${SYNAPSE_LOG_LEVEL:-INFO}
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: infra/docker/backend.Dockerfile
+  image: synapse-backend:dev
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      SYNAPSE_OWNER_PASSWORD: ${SYNAPSE_OWNER_PASSWORD:?}
+      SYNAPSE_APP_PASSWORD: ${SYNAPSE_APP_PASSWORD:?}
+      SYNAPSE_WORKER_PASSWORD: ${SYNAPSE_WORKER_PASSWORD:?}
+    ports: ["127.0.0.1:${SYNAPSE_DB_PORT:-55432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./infra/docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d synapse"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8.8.6
+    user: "999:999"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:${SYNAPSE_REDIS_PORT:-56379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *backend
+    environment:
+      <<: *common-env
+      SYNAPSE_OWNER_PASSWORD: ${SYNAPSE_OWNER_PASSWORD:?}
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    environment:
+      <<: *common-env
+      SYNAPSE_APP_PASSWORD: ${SYNAPSE_APP_PASSWORD:?}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8000/healthz').status != 200)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    <<: *backend
+    environment:
+      <<: *common-env
+      SYNAPSE_WORKER_PASSWORD: ${SYNAPSE_WORKER_PASSWORD:?}
+      SYNAPSE_REDACTION_SECRET: ${SYNAPSE_REDACTION_SECRET:?}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    command: ["celery", "-A", "synapse.worker.app", "worker", "--beat", "--loglevel=INFO",
+              "--concurrency=2", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A synapse.worker.app inspect ping -d celery@$$HOSTNAME --timeout 5"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+
+  # One-shot operator commands: `docker compose run --rm admin <command>` (see `make ingest`).
+  admin:
+    <<: *backend
+    profiles: [tools]
+    environment:
+      <<: *common-env
+      SYNAPSE_OWNER_PASSWORD: ${SYNAPSE_OWNER_PASSWORD:?}
+      SYNAPSE_WORKER_PASSWORD: ${SYNAPSE_WORKER_PASSWORD:?}
+      SYNAPSE_REDACTION_SECRET: ${SYNAPSE_REDACTION_SECRET:?}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    entrypoint: ["synapse-admin"]
+    restart: "no"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    image: synapse-web:dev
+    ports: ["127.0.0.1:3000:3000"]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
