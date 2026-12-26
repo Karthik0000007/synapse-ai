@@ -1,11 +1,11 @@
 """GitHub connector: Markdown files, issues, pull requests (REST) and discussions (GraphQL).
 
-Behaviour (PLAN.md Task 5):
+Behaviour:
 - Files are listed with the contents API under each configured path; `exclude` takes
   fnmatch patterns on the file name or path. Every file is fetched on every run, and
   unchanged files are recognised by their checksum in the importer.
 - The issues endpoint also returns pull requests (entries with a `pull_request` key).
-  Those are skipped there and imported once, from the pulls endpoint (PLAN.md §4, item 4).
+  Those are skipped there and imported once, from the pulls endpoint.
 - `since` limits issues (`since=` parameter) and pull requests (sorted by update time,
   stopping at the first older one).
 - Comments are appended to the body. No author names or timestamps are added (data

@@ -12,7 +12,12 @@ _ADR_DIR = re.compile(r"(^|/)(adrs?|decisions|architecture-decisions|decision-re
 _ADR_FILE = re.compile(r"(^|/)adr[-_ ]?\d+[^/]*$", re.I)
 
 
+_INCIDENT_DIR = re.compile(r"(^|/)(incidents?|post-?mortems?)(/|$)", re.I)
+
+
 def classify(path: str) -> SourceType:
+    if _INCIDENT_DIR.search(path):
+        return "incident"
     return "adr" if _ADR_DIR.search(path) or _ADR_FILE.search(path) else "markdown"
 
 

@@ -1,5 +1,5 @@
 """Which connector serves a repository. GitHub repositories must be listed in data/corpus.yaml,
-with their licence, purpose and paths (PLAN.md §3: only licensed public data)."""
+with their licence, purpose and paths (only licensed public data, ADR-0004)."""
 
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -13,6 +13,7 @@ from synapse.config import Settings
 from synapse.db.session import tenant_session
 from synapse.ingestion.connector import Connector
 from synapse.ingestion.github import GitHubConnector
+from synapse.ingestion.synthetic import SYNTHETIC_REPO, SyntheticConnector
 
 
 class UnknownRepositoryError(LookupError):
@@ -50,8 +51,10 @@ def load_corpus(path: Path) -> dict[str, CorpusEntry]:
 
 
 def connector_for(provider: str, external_id: str, settings: Settings) -> Connector:
+    if provider == "upload" and external_id == SYNTHETIC_REPO:
+        return SyntheticConnector(settings.synthetic_dir)
     if provider != "github":
-        raise NotImplementedError("uploaded documents arrive through the API (Task 10)")
+        raise UnknownRepositoryError(external_id)
     entry = load_corpus(settings.corpus_file).get(external_id)
     if entry is None:
         raise UnknownRepositoryError(external_id)

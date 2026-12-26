@@ -1,13 +1,14 @@
 """Import one SourceItem into the tenant's store, idempotently.
 
 Runs inside a `tenant_session` (worker role), and the caller's transaction covers exactly
-one document (PLAN.md Task 4). Outcomes:
+one document. Outcomes:
 - created:   a new document, chunked and indexed;
+- skipped:   deleted here on purpose (a tombstone exists), so it does not come back;
 - unchanged: same checksum and metadata, so nothing is written;
 - updated:   new content or metadata. When the content changed, the document is re-chunked
   and every evidence quote is re-anchored: a quote still present exactly once gets new
   offsets; otherwise its decision is deleted, an audit row is written and extraction is
-  queued again (PLAN.md §4, item 2).
+  queued again.
 
 Two workers importing the same new item: the second INSERT ... ON CONFLICT waits for the
 first transaction, then finds the row and reports `unchanged`.
@@ -28,11 +29,13 @@ from synapse.config import Settings
 from synapse.ingestion.chunking import chunk_markdown
 from synapse.ingestion.connector import SourceItem
 from synapse.ingestion.redaction import organization_key, prepare_content, redact
+from synapse.knowledge.deletion import is_deleted
 from synapse.observability.logging import get_logger
+from synapse.text.context import with_context
 from synapse.text.language import detect_language
 from synapse.text.terms import search_terms
 
-ImportOutcome = Literal["created", "updated", "unchanged"]
+ImportOutcome = Literal["created", "updated", "unchanged", "skipped"]
 EnqueueExtraction = Callable[[UUID], None]
 
 log = get_logger(__name__)
@@ -62,13 +65,15 @@ def _after_commit(session: AsyncSession, callback: Callable[[], None]) -> None:
     event.listen(session.sync_session, "after_commit", fire, once=True)
 
 
-async def _write_chunks(session: AsyncSession, org_id: UUID, doc_id: UUID, content: str) -> int:
+async def _write_chunks(
+    session: AsyncSession, org_id: UUID, doc_id: UUID, title: str, content: str
+) -> int:
     await session.execute(text("DELETE FROM document_chunks WHERE document_id = :d"), {"d": doc_id})
     chunk_rows: list[dict[str, object]] = []
     posting_rows: list[dict[str, object]] = []
     for chunk in chunk_markdown(content):
         chunk_id = uuid.uuid4()
-        terms = search_terms(chunk.content)
+        terms = search_terms(with_context(title, chunk.heading_path, chunk.content))
         chunk_rows.append(
             {
                 "id": chunk_id, "o": org_id, "d": doc_id, "ordinal": chunk.ordinal,
@@ -144,6 +149,8 @@ async def import_item(
     org_id: UUID | None = (await session.execute(text("SELECT app_org()"))).scalar_one()
     if org_id is None:
         raise RuntimeError("import_item must run inside a tenant_session")
+    if await is_deleted(session, repo_id, item.external_key):
+        return "skipped"
     settings = settings or Settings()
     key = organization_key(settings.redaction_secret.get_secret_value(), org_id)
 
@@ -170,7 +177,7 @@ async def import_item(
         )
     ).scalar_one_or_none()
     if created is not None:
-        chunks = await _write_chunks(session, org_id, created, content)
+        chunks = await _write_chunks(session, org_id, created, title, content)
         _after_commit(session, lambda: enqueue_extraction(created))
         log.info("document_imported", document_id=str(created), outcome="created", chunks=chunks)
         return "created"
@@ -201,8 +208,9 @@ async def import_item(
         {**fields, "id": doc_id},
     )
     invalidated: set[UUID] = set()
+    if content_changed or existing.title != title:  # the title is searchable in every chunk
+        await _write_chunks(session, org_id, doc_id, title, content)
     if content_changed:
-        await _write_chunks(session, org_id, doc_id, content)
         invalidated = await _reanchor(session, org_id, doc_id, content)
         _after_commit(session, lambda: enqueue_extraction(doc_id))
     log.info(
@@ -213,3 +221,17 @@ async def import_item(
         decisions_invalidated=len(invalidated),
     )
     return "updated"
+
+
+async def reindex(session: AsyncSession) -> int:
+    """Writes the chunks and search terms of every document again, after a change to chunking
+    or to `search_terms`. Texts and decisions stay as they are. Embeddings have to be computed
+    again afterwards."""
+    documents = await session.execute(
+        text("SELECT id, organization_id, title, raw_content FROM source_documents ORDER BY id")
+    )
+    count = 0
+    for doc_id, org_id, title, content in documents.all():
+        await _write_chunks(session, org_id, doc_id, title, content)
+        count += 1
+    return count

@@ -28,7 +28,7 @@ class Connector(Protocol):
 class ReportsFailures(Protocol):
     """A connector that records resources it could not read (e.g. GitHub 403/404).
 
-    Such failures make the job `partial`, not `failed` (PLAN.md Task 5).
+    Such failures make the job `partial`, not `failed`.
     """
 
     failures: list[str]  # error codes only, never content

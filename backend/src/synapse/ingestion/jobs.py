@@ -17,10 +17,11 @@ from uuid import UUID
 
 from sqlalchemy import text
 
-from synapse.db.session import get_engine, tenant_session
+from synapse.db.session import TenantRole, get_engine, tenant_session
 from synapse.ingestion.connector import Connector, ReportsFailures
 from synapse.ingestion.importer import EnqueueExtraction, import_item
 from synapse.observability.logging import get_logger
+from synapse.observability.metrics import DOCUMENTS, JOBS
 
 STALE_AFTER = timedelta(minutes=5)
 MAX_ATTEMPTS = 3
@@ -41,16 +42,19 @@ class JobReport:
     created: int = 0
     updated: int = 0
     unchanged: int = 0
+    skipped: int = 0
     failed: int = 0
     error_code: str | None = None
 
     @property
     def seen(self) -> int:
-        return self.created + self.updated + self.unchanged + self.failed
+        return self.created + self.updated + self.unchanged + self.skipped + self.failed
 
 
-async def create_job(org_id: UUID, repo_id: UUID, idempotency_key: str) -> UUID:
-    async with tenant_session(org_id, None, "worker") as s:
+async def create_job(
+    org_id: UUID, repo_id: UUID, idempotency_key: str, *, role: TenantRole = "worker"
+) -> UUID:
+    async with tenant_session(org_id, None, role) as s:
         job_id: UUID | None = (
             await s.execute(
                 text(
@@ -89,6 +93,7 @@ _PROGRESS = {
     "created": "documents_created",
     "updated": "documents_updated",
     "unchanged": "documents_unchanged",
+    "skipped": "documents_skipped",
 }
 
 
@@ -106,7 +111,8 @@ async def run_job(
                     "UPDATE ingestion_jobs SET state = 'running', attempts = attempts + 1, "
                     "heartbeat_at = now(), started_at = coalesce(started_at, now()), "
                     "documents_seen = 0, documents_failed = 0, documents_created = 0, "
-                    "documents_updated = 0, documents_unchanged = 0, error_code = NULL "
+                    "documents_updated = 0, documents_unchanged = 0, documents_skipped = 0, "
+                    "error_code = NULL "
                     "WHERE id = :j AND state = 'queued' RETURNING repository_id, attempts"
                 ),
                 {"j": job_id},
@@ -140,10 +146,12 @@ async def run_job(
                     if still_ours.scalar_one_or_none() is None:
                         raise JobLost  # rolls this document back; the new attempt redoes it
                 setattr(report, outcome, getattr(report, outcome) + 1)
+                DOCUMENTS.labels(outcome).inc()
             except JobLost:
                 raise
             except Exception as exc:
                 report.failed += 1
+                DOCUMENTS.labels("failed").inc()
                 report.error_code = report.error_code or type(exc).__name__
                 log.warning("document_import_failed", job_id=str(job_id), error=type(exc).__name__)
                 async with tenant_session(org_id, None, "worker") as s:
@@ -179,6 +187,7 @@ async def run_job(
             ),
             {**owned, "state": report.state, "err": report.error_code},
         )
+    JOBS.labels(report.state).inc()
     log.info(
         "job_finished",
         job_id=str(job_id),
@@ -192,7 +201,8 @@ async def run_job(
 
 
 async def requeue_stale(now: datetime) -> list[tuple[UUID, UUID, str]]:
-    """Requeue (or fail) jobs whose heartbeat is older than STALE_AFTER. Returns
+    """Requeue (or fail) jobs whose heartbeat is older than STALE_AFTER, and return queued
+    jobs that no worker has picked up since then, to be sent again. Returns
     (job_id, organization_id, new_state) for each job changed."""
     async with get_engine("worker").begin() as conn:
         rows = await conn.execute(

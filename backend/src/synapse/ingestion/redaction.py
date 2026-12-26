@@ -1,4 +1,4 @@
-"""Changes allowed to imported text before it is stored (PLAN.md Task 4, Step 3).
+"""Changes allowed to imported text before it is stored.
 
 1. CRLF becomes LF.
 2. Email addresses become a fixed placeholder.
