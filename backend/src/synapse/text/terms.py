@@ -3,7 +3,7 @@
 One function serves documents and queries, so a query term matches a document term exactly
 when Sudachi normalises both to the same form (full-width Latin, half-width kana, ㍿ …).
 Offsets in `TermSpan` are code-point offsets into the text given; the text is never stored
-in normalised form (PLAN.md §4, item 1).
+in normalised form.
 """
 
 import threading
