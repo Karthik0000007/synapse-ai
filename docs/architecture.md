@@ -75,12 +75,12 @@ sequenceDiagram
     I->>I: CRLF→LF, redact emails, pseudonymise @handles
     I->>DB: INSERT … ON CONFLICT DO NOTHING / SELECT … FOR UPDATE
     alt content changed
-      I->>DB: re-chunk, postings; re-anchor evidence or delete decision + audit
+      I->>DB: re-chunk and rebuild postings, then re-anchor evidence or delete decision + audit
     end
     J->>DB: heartbeat + progress (only if this attempt still owns the job)
   end
   J->>DB: succeeded | partial | failed
-  Note over J,DB: Beat: heartbeat > 5 min → queued; after 3 attempts → failed
+  Note over J,DB: Beat: heartbeat > 5 min → queued, after 3 attempts → failed
 ```
 
 Properties, each with a test in `backend/tests/integration/test_import.py`:
