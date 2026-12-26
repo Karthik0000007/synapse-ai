@@ -28,6 +28,12 @@ next-env.d.ts
 .cache/
 evaluation/.cache/
 
+# Database backups
+backups/
+
+# Real answers of a model, for human scoring: kept out until reviewed
+evaluation/reports/*-scoring.csv
+
 # OS / editors
 .DS_Store
 Thumbs.db
