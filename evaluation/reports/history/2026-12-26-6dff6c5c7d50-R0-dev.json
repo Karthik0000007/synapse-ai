@@ -1,0 +1,825 @@
+{
+ "run": "2026-12-26-6dff6c5c7d50-R0",
+ "at": "2026-12-26T09:15:50+00:00",
+ "stage": "R0",
+ "split": "dev",
+ "questions": {
+  "total": 40,
+  "verified_by_a_person": 0
+ },
+ "corpus_checksum": "a31319049f77",
+ "code_checksum": "6dff6c5c7d50",
+ "embedding": null,
+ "reranker": null,
+ "config": {
+  "k1": 1.2,
+  "b": 0.75,
+  "rrf_k": 60,
+  "depth": 50,
+  "max_expanded": 10
+ },
+ "decisions": "synthetic company only, from FACTS.yaml, approved by a script",
+ "hardware": {
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "logical_cpus": 16,
+  "system": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.16"
+ },
+ "results": {
+  "all": {
+   "recall_at_5": {
+    "n": 35,
+    "mean": 0.1,
+    "ci95": [
+     0.0143,
+     0.2
+    ]
+   },
+   "evidence_recall": {
+    "n": 35,
+    "mean": 0.1143,
+    "ci95": [
+     0.0286,
+     0.2286
+    ]
+   },
+   "mrr_at_5": {
+    "n": 35,
+    "mean": 0.0771,
+    "ci95": [
+     0.0057,
+     0.1686
+    ]
+   }
+  },
+  "corpus:synthetic": {
+   "recall_at_5": {
+    "n": 27,
+    "mean": 0.0926,
+    "ci95": [
+     0.0,
+     0.2037
+    ]
+   },
+   "evidence_recall": {
+    "n": 27,
+    "mean": 0.1111,
+    "ci95": [
+     0.0,
+     0.2222
+    ]
+   },
+   "mrr_at_5": {
+    "n": 27,
+    "mean": 0.063,
+    "ci95": [
+     0.0,
+     0.1556
+    ]
+   }
+  },
+  "corpus:public": {
+   "recall_at_5": {
+    "n": 8,
+    "mean": 0.125,
+    "ci95": [
+     0.0,
+     0.375
+    ]
+   },
+   "evidence_recall": {
+    "n": 8,
+    "mean": 0.125,
+    "ci95": [
+     0.0,
+     0.375
+    ]
+   },
+   "mrr_at_5": {
+    "n": 8,
+    "mean": 0.125,
+    "ci95": [
+     0.0,
+     0.375
+    ]
+   }
+  },
+  "language:ja": {
+   "recall_at_5": {
+    "n": 15,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "evidence_recall": {
+    "n": 15,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "mrr_at_5": {
+    "n": 15,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "language:en": {
+   "recall_at_5": {
+    "n": 13,
+    "mean": 0.2692,
+    "ci95": [
+     0.0769,
+     0.5
+    ]
+   },
+   "evidence_recall": {
+    "n": 13,
+    "mean": 0.3077,
+    "ci95": [
+     0.0769,
+     0.5385
+    ]
+   },
+   "mrr_at_5": {
+    "n": 13,
+    "mean": 0.2077,
+    "ci95": [
+     0.0308,
+     0.4
+    ]
+   }
+  },
+  "category:discovery": {
+   "recall_at_5": {
+    "n": 8,
+    "mean": 0.125,
+    "ci95": [
+     0.0,
+     0.375
+    ]
+   },
+   "evidence_recall": {
+    "n": 8,
+    "mean": 0.125,
+    "ci95": [
+     0.0,
+     0.375
+    ]
+   },
+   "mrr_at_5": {
+    "n": 8,
+    "mean": 0.0625,
+    "ci95": [
+     0.0,
+     0.1875
+    ]
+   }
+  },
+  "category:rationale": {
+   "recall_at_5": {
+    "n": 8,
+    "mean": 0.125,
+    "ci95": [
+     0.0,
+     0.375
+    ]
+   },
+   "evidence_recall": {
+    "n": 8,
+    "mean": 0.125,
+    "ci95": [
+     0.0,
+     0.375
+    ]
+   },
+   "mrr_at_5": {
+    "n": 8,
+    "mean": 0.125,
+    "ci95": [
+     0.0,
+     0.375
+    ]
+   }
+  },
+  "category:alternatives": {
+   "recall_at_5": {
+    "n": 7,
+    "mean": 0.2143,
+    "ci95": [
+     0.0,
+     0.5
+    ]
+   },
+   "evidence_recall": {
+    "n": 7,
+    "mean": 0.2857,
+    "ci95": [
+     0.0,
+     0.5714
+    ]
+   },
+   "mrr_at_5": {
+    "n": 7,
+    "mean": 0.1714,
+    "ci95": [
+     0.0,
+     0.4571
+    ]
+   }
+  },
+  "category:relationships": {
+   "recall_at_5": {
+    "n": 5,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "evidence_recall": {
+    "n": 5,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "mrr_at_5": {
+    "n": 5,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "category:cross_language": {
+   "recall_at_5": {
+    "n": 7,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "evidence_recall": {
+    "n": 7,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "mrr_at_5": {
+    "n": 7,
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "unanswerable_without_any_match": {
+   "n": 5,
+   "count": 5,
+   "ci95": [
+    0.5655,
+    1.0
+   ]
+  },
+  "latency_ms": {
+   "p50": 25.9,
+   "p95": 65.8,
+   "n": 40
+  }
+ },
+ "rows": [
+  {
+   "id": "dev-disc-01",
+   "category": "discovery",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 40.4
+  },
+  {
+   "id": "dev-disc-02",
+   "category": "discovery",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 32.5
+  },
+  {
+   "id": "dev-disc-03",
+   "category": "discovery",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 53.1
+  },
+  {
+   "id": "dev-disc-04",
+   "category": "discovery",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 44.5
+  },
+  {
+   "id": "dev-disc-05",
+   "category": "discovery",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 1.0,
+   "recall_evidence": 1.0,
+   "rr": 0.5,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 65.8
+  },
+  {
+   "id": "dev-disc-06",
+   "category": "discovery",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 122.7
+  },
+  {
+   "id": "dev-disc-07",
+   "category": "discovery",
+   "language": "en",
+   "corpus": "public",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 78.7
+  },
+  {
+   "id": "dev-disc-08",
+   "category": "discovery",
+   "language": "en",
+   "corpus": "public",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 46.4
+  },
+  {
+   "id": "dev-why-01",
+   "category": "rationale",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 27.4
+  },
+  {
+   "id": "dev-why-02",
+   "category": "rationale",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 23.9
+  },
+  {
+   "id": "dev-why-03",
+   "category": "rationale",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 27.0
+  },
+  {
+   "id": "dev-why-04",
+   "category": "rationale",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 33.3
+  },
+  {
+   "id": "dev-why-05",
+   "category": "rationale",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 35.9
+  },
+  {
+   "id": "dev-why-06",
+   "category": "rationale",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 39.5
+  },
+  {
+   "id": "dev-why-07",
+   "category": "rationale",
+   "language": "en",
+   "corpus": "public",
+   "should_abstain": false,
+   "recall5": 1.0,
+   "recall_evidence": 1.0,
+   "rr": 1.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 26.3
+  },
+  {
+   "id": "dev-why-08",
+   "category": "rationale",
+   "language": "en",
+   "corpus": "public",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 30.1
+  },
+  {
+   "id": "dev-alt-01",
+   "category": "alternatives",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 18.3
+  },
+  {
+   "id": "dev-alt-02",
+   "category": "alternatives",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 16.4
+  },
+  {
+   "id": "dev-alt-03",
+   "category": "alternatives",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 15.7
+  },
+  {
+   "id": "dev-alt-04",
+   "category": "alternatives",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 20.0
+  },
+  {
+   "id": "dev-alt-05",
+   "category": "alternatives",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 1.0,
+   "recall_evidence": 1.0,
+   "rr": 1.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 20.9
+  },
+  {
+   "id": "dev-alt-06",
+   "category": "alternatives",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.5,
+   "recall_evidence": 1.0,
+   "rr": 0.2,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 25.9
+  },
+  {
+   "id": "dev-alt-07",
+   "category": "alternatives",
+   "language": "en",
+   "corpus": "public",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 27.0
+  },
+  {
+   "id": "dev-rel-01",
+   "category": "relationships",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 16.0
+  },
+  {
+   "id": "dev-rel-02",
+   "category": "relationships",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 16.9
+  },
+  {
+   "id": "dev-rel-03",
+   "category": "relationships",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 21.8
+  },
+  {
+   "id": "dev-rel-04",
+   "category": "relationships",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 39.6
+  },
+  {
+   "id": "dev-rel-05",
+   "category": "relationships",
+   "language": "en",
+   "corpus": "public",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 25.2
+  },
+  {
+   "id": "dev-none-01",
+   "category": "unanswerable",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": true,
+   "recall5": null,
+   "recall_evidence": null,
+   "rr": null,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 20.0
+  },
+  {
+   "id": "dev-none-02",
+   "category": "unanswerable",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": true,
+   "recall5": null,
+   "recall_evidence": null,
+   "rr": null,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 20.0
+  },
+  {
+   "id": "dev-none-03",
+   "category": "unanswerable",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": true,
+   "recall5": null,
+   "recall_evidence": null,
+   "rr": null,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 17.3
+  },
+  {
+   "id": "dev-none-04",
+   "category": "unanswerable",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": true,
+   "recall5": null,
+   "recall_evidence": null,
+   "rr": null,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 25.3
+  },
+  {
+   "id": "dev-none-05",
+   "category": "unanswerable",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": true,
+   "recall5": null,
+   "recall_evidence": null,
+   "rr": null,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 23.0
+  },
+  {
+   "id": "dev-cross-01",
+   "category": "cross_language",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 16.3
+  },
+  {
+   "id": "dev-cross-02",
+   "category": "cross_language",
+   "language": "ja",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 18.2
+  },
+  {
+   "id": "dev-cross-03",
+   "category": "cross_language",
+   "language": "ja",
+   "corpus": "public",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 16.3
+  },
+  {
+   "id": "dev-cross-04",
+   "category": "cross_language",
+   "language": "ja",
+   "corpus": "public",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 17.9
+  },
+  {
+   "id": "dev-cross-05",
+   "category": "cross_language",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 28.7
+  },
+  {
+   "id": "dev-cross-06",
+   "category": "cross_language",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 29.0
+  },
+  {
+   "id": "dev-cross-07",
+   "category": "cross_language",
+   "language": "en",
+   "corpus": "synthetic",
+   "should_abstain": false,
+   "recall5": 0.0,
+   "recall_evidence": 0.0,
+   "rr": 0.0,
+   "bm25": 0.0,
+   "similarity": 0.0,
+   "ms": 31.3
+  }
+ ]
+}

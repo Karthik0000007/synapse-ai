@@ -1,0 +1,137 @@
+{
+ "at": "2026-12-26T09:34:39+00:00",
+ "stage": "R1",
+ "model": null,
+ "code_checksum": "6dff6c5c7d50",
+ "corpus_checksum": "a31319049f77",
+ "copies": 40,
+ "hardware": {
+  "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "logical_cpus": 16,
+  "system": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.16"
+ },
+ "conditions": "Docker Desktop with 4.8 GB; other containers of the owner running; under 1 GB of free memory",
+ "results": [
+  {
+   "documents": 71,
+   "chunks": 223,
+   "postings": 6915,
+   "people": 1,
+   "requests": 60,
+   "per_second": 24.3,
+   "p50_ms": 33.21040000037101,
+   "p95_ms": 104.47969999995621,
+   "parts": {
+    "lexical": {
+     "p50_ms": 15.298400000119727,
+     "p95_ms": 36.619700000301236
+    },
+    "graph": {
+     "p50_ms": 4.611400000158028,
+     "p95_ms": 16.74460000003819
+    }
+   }
+  },
+  {
+   "documents": 71,
+   "chunks": 223,
+   "postings": 6915,
+   "people": 5,
+   "requests": 60,
+   "per_second": 120.4,
+   "p50_ms": 32.042400000136695,
+   "p95_ms": 139.66949999985445,
+   "parts": {
+    "lexical": {
+     "p50_ms": 14.645700000073703,
+     "p95_ms": 48.59729999998308
+    },
+    "graph": {
+     "p50_ms": 4.456899999695452,
+     "p95_ms": 9.686700000202109
+    }
+   }
+  },
+  {
+   "documents": 71,
+   "chunks": 223,
+   "postings": 6915,
+   "people": 10,
+   "requests": 60,
+   "per_second": 98.1,
+   "p50_ms": 67.97740000001795,
+   "p95_ms": 192.93629999992845,
+   "parts": {
+    "lexical": {
+     "p50_ms": 25.069100000109756,
+     "p95_ms": 80.8455999999751
+    },
+    "graph": {
+     "p50_ms": 8.618400000159454,
+     "p95_ms": 18.040100000234816
+    }
+   }
+  },
+  {
+   "documents": 3040,
+   "chunks": 9120,
+   "postings": 284480,
+   "people": 1,
+   "requests": 60,
+   "per_second": 5.2,
+   "p50_ms": 155.65539999988687,
+   "p95_ms": 453.1707000001006,
+   "parts": {
+    "lexical": {
+     "p50_ms": 142.39070000030551,
+     "p95_ms": 439.75030000001425
+    },
+    "graph": {
+     "p50_ms": 3.0950999998822226,
+     "p95_ms": 5.88530000004539
+    }
+   }
+  },
+  {
+   "documents": 3040,
+   "chunks": 9120,
+   "postings": 284480,
+   "people": 5,
+   "requests": 60,
+   "per_second": 12.4,
+   "p50_ms": 294.2035000000942,
+   "p95_ms": 1066.2073000003147,
+   "parts": {
+    "lexical": {
+     "p50_ms": 271.29409999997733,
+     "p95_ms": 1018.8076999997975
+    },
+    "graph": {
+     "p50_ms": 5.126000000018394,
+     "p95_ms": 13.784499999928812
+    }
+   }
+  },
+  {
+   "documents": 3040,
+   "chunks": 9120,
+   "postings": 284480,
+   "people": 10,
+   "requests": 60,
+   "per_second": 5.9,
+   "p50_ms": 1022.8271999999379,
+   "p95_ms": 5676.447700000153,
+   "parts": {
+    "lexical": {
+     "p50_ms": 841.5921999999227,
+     "p95_ms": 4568.169800000305
+    },
+    "graph": {
+     "p50_ms": 15.250300000388961,
+     "p95_ms": 49.25999999977648
+    }
+   }
+  }
+ ]
+}
