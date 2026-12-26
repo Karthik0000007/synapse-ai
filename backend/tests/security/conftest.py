@@ -1,4 +1,4 @@
-"""Fixture world for the isolation tests (PLAN.md Task 2).
+"""Fixture world for the isolation tests.
 
 Organisation A has users ana and ben; organisation B has chika.
 A owns public document D1 and restricted document D2 (only ben is on its ACL).

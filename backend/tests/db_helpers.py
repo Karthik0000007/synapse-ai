@@ -8,7 +8,8 @@ ALL_TABLES = (
     "organizations", "users", "memberships", "repositories", "source_documents", "document_acl",
     "document_chunks", "term_postings", "embedding_models", "embeddings", "graph_nodes",
     "decisions", "entities", "decision_statements", "decision_evidence", "relationships",
-    "ingestion_jobs", "audit_logs",
+    "ingestion_jobs", "audit_logs", "extraction_runs", "decision_references",
+    "document_tombstones",
 )  # fmt: skip
 
 

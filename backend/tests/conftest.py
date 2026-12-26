@@ -14,6 +14,8 @@ if sys.platform == "win32":
 
 # Tests never touch the development database.
 os.environ["SYNAPSE_DB_NAME"] = os.environ.get("SYNAPSE_TEST_DB_NAME", "synapse_test")
+# Tests never call a real model, whatever .env says.
+os.environ["SYNAPSE_LLM_PROVIDER"] = "none"
 
 from synapse.config import Settings
 

@@ -1,4 +1,4 @@
-"""Database-enforced product rules (PLAN.md §7 "Rules enforced by the database")."""
+"""Database-enforced product rules."""
 
 import uuid
 
@@ -30,6 +30,13 @@ async def _new_decision(s: AsyncSession, world: World) -> uuid.UUID:
         ),
         {"x": x, "a": world.org_a},
     )
+    await s.execute(  # every decision needs evidence of its own (migration 0003)
+        text(
+            "INSERT INTO decision_evidence (organization_id, decision_id, document_id, "
+            "start_offset, end_offset, quote) VALUES (:a, :x, :d, 0, 8, 'We chose')"
+        ),
+        {"x": x, "a": world.org_a, "d": world.d1},
+    )
     return x
 
 
@@ -50,7 +57,7 @@ async def test_explicit_without_evidence_rejected(world: World) -> None:
         async with tenant_session(world.org_a, None, "worker") as s:
             x = await _new_decision(s, world)
             await _new_statement(s, world, x, "explicit")
-            # No evidence row: the deferred trigger fires at COMMIT.
+            # No evidence row for the statement: the deferred trigger fires at COMMIT.
     assert getattr(err.value.orig, "sqlstate", None) == CHECK_VIOLATION
 
 
@@ -126,3 +133,51 @@ async def test_every_tenant_table_has_rls(owner_engine: AsyncEngine) -> None:
         )
     missing = [t for t in [*tables, "organizations", "users"] if not rows.get(t)]
     assert not missing, f"RLS is off on: {missing}"
+
+
+async def _expect_violation(world: World, sql: str, **params: object) -> str:
+    with pytest.raises(DBAPIError) as err:
+        async with tenant_session(world.org_a, None, "worker") as s:
+            await s.execute(text(sql), params)
+    assert getattr(err.value.orig, "sqlstate", None) == CHECK_VIOLATION
+    return str(getattr(err.value.orig, "diag").constraint_name)  # noqa: B009
+
+
+async def test_decision_without_evidence_rejected(world: World) -> None:
+    """decision_readable() is true for a decision without evidence, so it must not exist."""
+    with pytest.raises(DBAPIError, match="no evidence of its own"):
+        async with tenant_session(world.org_a, None, "worker") as s:
+            x = await _new_decision(s, world)
+            await s.execute(text("DELETE FROM decision_evidence WHERE decision_id = :x"), {"x": x})
+
+
+async def test_last_evidence_cannot_be_removed(world: World) -> None:
+    statement = "DELETE FROM decision_evidence WHERE statement_id = :s"
+    assert await _expect_violation(world, statement, s=world.s1) == "explicit_needs_evidence"
+    own = "DELETE FROM decision_evidence WHERE decision_id = :x AND statement_id IS NULL"
+    assert await _expect_violation(world, own, x=world.x1) == "decision_needs_evidence"
+
+
+async def test_a_reference_alone_does_not_prove_a_decision(world: World) -> None:
+    changed = "UPDATE decision_evidence SET purpose = 'reference' WHERE decision_id = :x"
+    assert await _expect_violation(world, changed, x=world.x1) == "decision_needs_evidence"
+
+
+async def test_entity_without_edges_is_removed(world: World, owner_engine: AsyncEngine) -> None:
+    async with tenant_session(world.org_a, None, "worker") as s:
+        await s.execute(text("DELETE FROM graph_nodes WHERE id = :x"), {"x": world.x2})
+    async with owner_engine.connect() as conn:
+        names = {r[0] for r in await conn.execute(text("SELECT name FROM entities"))}
+    assert names == {"public-db"}
+
+
+async def test_supersedes_cycle_rejected(world: World) -> None:
+    insert = (
+        "INSERT INTO relationships (organization_id, source_node_id, target_node_id, "
+        "relationship_type, provenance, review_status) "
+        "VALUES (:o, :a, :b, 'SUPERSEDES', 'explicit', 'approved')"
+    )
+    async with tenant_session(world.org_a, None, "worker") as s:
+        await s.execute(text(insert), {"o": world.org_a, "a": world.x1, "b": world.x2})
+    name = await _expect_violation(world, insert, o=world.org_a, a=world.x2, b=world.x1)
+    assert name == "supersedes_acyclic"

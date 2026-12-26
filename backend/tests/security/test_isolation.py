@@ -1,4 +1,4 @@
-"""Tenant isolation is enforced by PostgreSQL row-level security (PLAN.md Task 2, ADR-0003)."""
+"""Tenant isolation is enforced by PostgreSQL row-level security (ADR-0003)."""
 
 from typing import Literal
 from uuid import UUID
@@ -9,7 +9,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from synapse.config import Settings
-from synapse.db.session import tenant_session
+from synapse.db.session import TenantRole, tenant_session
 from tests.db_helpers import tenant_tables
 from tests.security.conftest import World
 
@@ -219,10 +219,40 @@ async def test_app_roles_are_unprivileged(owner_engine: AsyncEngine) -> None:
 
 
 async def test_restricted_decision_node_hidden(world: World) -> None:
-    """Not in PLAN.md's table: the bare graph node would reveal that X2 exists (ADR-0003)."""
+    """The bare graph node would reveal that X2 exists (ADR-0003)."""
     async with tenant_session(world.org_a, world.ana, "app") as s:
         nodes = await ids(s, "SELECT id FROM graph_nodes")
     assert nodes == {world.x1, world.e_public, world.e_secret}
     async with tenant_session(world.org_a, world.ben, "app") as s:
         nodes = await ids(s, "SELECT id FROM graph_nodes")
     assert nodes == {world.x1, world.x2, world.e_public, world.e_secret}
+
+
+async def test_a_user_can_change_only_their_own_language(world: World) -> None:
+    async with tenant_session(world.org_a, world.ana, "app") as s:
+        own = await s.execute(
+            text("UPDATE users SET locale = 'en' WHERE id = :u RETURNING 1"), {"u": world.ana}
+        )
+        assert own.scalar_one() == 1
+        other = await s.execute(
+            text("UPDATE users SET locale = 'en' WHERE id = :u RETURNING 1"), {"u": world.ben}
+        )
+        assert other.scalar_one_or_none() is None
+
+
+async def test_the_api_cannot_change_the_list_of_embedding_models(world: World) -> None:
+    with pytest.raises(DBAPIError) as caught:
+        async with tenant_session(world.org_a, world.ana, "app") as s:
+            await s.execute(text("UPDATE embedding_models SET revision = 'x'"))
+    assert sqlstate(caught.value) == INSUFFICIENT_PRIVILEGE
+
+
+@pytest.mark.parametrize("role", ["app", "worker"])
+async def test_no_query_plan_is_shared_between_organisations(
+    world: World, role: TenantRole
+) -> None:
+    """Connections are pooled across organisations. A cached plan made for a small one took
+    more than 20 seconds in a large one, where a plan of its own takes a fraction of a second."""
+    async with tenant_session(world.org_a, None, role) as s:
+        assert (await s.execute(text("SHOW plan_cache_mode"))).scalar_one() == "force_custom_plan"
+        assert (await s.execute(text("SHOW jit"))).scalar_one() == "off"
