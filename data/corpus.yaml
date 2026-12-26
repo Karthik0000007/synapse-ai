@@ -1,4 +1,4 @@
-# Public repositories imported into the demo organisation (PLAN.md Task 5, ADR-0004).
+# Public repositories imported into the demo organisation (ADR-0004).
 # Each licence was checked with the GitHub licence API on 2026-12-22. Add a repository only
 # after checking and recording its licence here and in docs/adr/0004-corpus-and-licences.md.
 repositories:
