@@ -89,7 +89,7 @@ jobs:
         working-directory: web
       - name: Browser tests against a stack of their own
         run: bash infra/e2e.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-tests
