@@ -1,4 +1,4 @@
-"""Markdown chunking (PLAN.md Task 3). Every chunk is an exact slice of the stored text."""
+"""Markdown chunking. Every chunk is an exact slice of the stored text."""
 
 import itertools
 

@@ -1,4 +1,4 @@
-"""Search terms and language detection (PLAN.md Task 3)."""
+"""Search terms and language detection."""
 
 import pytest
 
