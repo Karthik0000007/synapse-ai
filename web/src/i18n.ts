@@ -10,6 +10,14 @@ export type MessageKey = keyof typeof ja;
 // `en` must have exactly the keys of `ja`; a missing key is a type error.
 const catalogs: Record<AppLocale, Record<MessageKey, string>> = { ja, en };
 
+export function isLocale(value: string | undefined): value is AppLocale {
+  return locales.some((l) => l === value);
+}
+
+export function isMessageKey(value: string): value is MessageKey {
+  return Object.hasOwn(ja, value);
+}
+
 export function messagesFor(locale: AppLocale): Record<MessageKey, string> {
   return catalogs[locale];
 }
