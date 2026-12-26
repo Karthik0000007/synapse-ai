@@ -178,7 +178,7 @@ services:
     ports: ["127.0.0.1:16686:16686"]
 
   grafana:
-    image: grafana/grafana:13.0.16
+    image: grafana/grafana:13.4.1
     profiles: [observability]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
