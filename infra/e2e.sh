@@ -14,5 +14,5 @@ stack up -d --wait --no-build db redis migrate api web || { stack logs --tail 50
 stack --profile tools run --rm admin seed-demo
 stack --profile tools run --rm admin extract --repo synthetic/hayate-bin
 
-cd web
-npx playwright test --project=e2e "$@"
+# In a subshell: the clean-up needs the repository root.
+(cd web && npx playwright test --project=e2e "$@")
