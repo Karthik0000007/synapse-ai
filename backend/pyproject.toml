@@ -1,6 +1,6 @@
 [project]
 name = "synapse"
-version = "0.1.0"
+version = "1.0.0"
 description = "Synapse AI: bilingual engineering-decision knowledge base with verified citations"
 requires-python = "==3.12.*"
 license = "Apache-2.0"
@@ -22,10 +22,18 @@ dependencies = [
     "sudachipy==0.7.0",
     "sudachidict-core==20261015",
     "pyyaml==6.0.5",
+    "prometheus-client==0.27.0",
+    "opentelemetry-sdk==1.46.2",
+    "opentelemetry-exporter-otlp-proto-http==1.46.2",
 ]
 
 [project.scripts]
 synapse-admin = "synapse.admin:main"
+
+# Vector search and reranking. Several hundred megabytes, so it is optional: without it,
+# retrieval uses BM25 and the graph.
+[project.optional-dependencies]
+embeddings = ["sentence-transformers==6.3.0", "torch==2.16.0"]
 
 [dependency-groups]
 dev = [
@@ -38,6 +46,9 @@ dev = [
     "pip-audit==2.10.1",
     "types-pyyaml==6.0.12.20261220",
 ]
+eval = [
+    "optuna==5.1.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15"]
@@ -46,9 +57,19 @@ build-backend = "uv_build"
 [tool.uv]
 required-version = ">=0.14.0"
 
+# On Linux, PyPI's torch brings several gigabytes of CUDA libraries that a CPU never uses.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = [".."]  # evaluation/
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
@@ -63,6 +84,9 @@ line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["synapse", "evaluation"]
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC", "DTZ", "PT"]
 ignore = [
@@ -70,13 +94,14 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+# F811: a fixture imported from another test module is used by naming it as a parameter.
 # S608: table names in tests come from the catalogue. PT012/PT018: multi-step DB assertions.
-"tests/**" = ["S101", "S105", "S106", "S311", "S608", "PT012", "PT018"]
+"tests/**" = ["F811", "S101", "S105", "S106", "S311", "S608", "PT012", "PT018"]
 "migrations/**" = ["E501"]
 
 # ---------------------------------------------------------------- mypy
 # The whole package is type-checked here. `make lint` additionally runs
-# `mypy --strict` on domain, extraction, retrieval and answering (PLAN.md Task 1 Step 5).
+# `mypy --strict` on domain, extraction, retrieval and answering.
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "src"
@@ -89,7 +114,7 @@ warn_unused_ignores = true
 warn_redundant_casts = true
 
 [[tool.mypy.overrides]]
-module = ["celery.*", "kombu.*", "pgvector.*", "sudachipy.*"]
+module = ["celery.*", "kombu.*", "pgvector.*", "sudachipy.*", "sentence_transformers.*"]
 ignore_missing_imports = true
 
 # ---------------------------------------------------------------- import-linter
@@ -111,3 +136,13 @@ name = "retrieval and answering never import ingestion"
 type = "forbidden"
 source_modules = ["synapse.retrieval", "synapse.answering"]
 forbidden_modules = ["synapse.ingestion"]
+
+[[tool.importlinter.contracts]]
+name = "an LLM client cannot reach stored data"
+type = "forbidden"
+source_modules = ["synapse.llm"]
+forbidden_modules = [
+    "synapse.admin", "synapse.db", "synapse.ingestion", "synapse.extraction",
+    "synapse.knowledge", "synapse.retrieval", "synapse.answering", "synapse.api",
+    "synapse.worker",
+]
