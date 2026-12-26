@@ -1,0 +1,27 @@
+# Each alert names its section in docs/runbook.md.
+groups:
+  - name: synapse
+    rules:
+      - alert: SynapseDown
+        expr: up{job=~"synapse-.*"} == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { runbook: "docs/runbook.md#service-down" }
+      - alert: ApiErrors
+        expr: |
+          sum(rate(synapse_http_request_seconds_count{status=~"5.."}[5m]))
+            / sum(rate(synapse_http_request_seconds_count[5m])) > 0.02
+        for: 10m
+        labels: { severity: page }
+        annotations: { runbook: "docs/runbook.md#api-errors" }
+      - alert: ModelFailing
+        expr: |
+          sum by (provider) (rate(synapse_llm_request_seconds_count{outcome!="ok"}[15m]))
+            / sum by (provider) (rate(synapse_llm_request_seconds_count[15m])) > 0.5
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { runbook: "docs/runbook.md#model-provider-failing" }
+      - alert: ImportFailed
+        expr: increase(synapse_jobs_total{state="failed"}[1h]) > 0
+        labels: { severity: ticket }
+        annotations: { runbook: "docs/runbook.md#import-failed" }
