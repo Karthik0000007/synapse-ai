@@ -21,6 +21,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           version: "0.14.0"
+          enable-cache: true
       - name: Prepare environment
         run: cp .env.example .env
       - name: Start PostgreSQL and Redis
@@ -32,12 +33,17 @@ jobs:
         run: make lint-backend
       - name: Tests
         working-directory: backend
-        run: uv run pytest
+        run: uv run --frozen pytest
+      - name: The API reference matches the code
+        working-directory: backend
+        run: |
+          uv run --frozen python -m synapse.api.openapi /tmp/openapi.json
+          diff -u ../docs/openapi.json /tmp/openapi.json
       - name: Dependency audit (Python)
         working-directory: backend
         run: |
           uv export --frozen --no-hashes --no-emit-project > /tmp/requirements.txt
-          uv run pip-audit --strict -r /tmp/requirements.txt
+          uv run --frozen pip-audit --strict -r /tmp/requirements.txt
 
   web:
     runs-on: ubuntu-24.04
@@ -53,9 +59,39 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - name: Type check
-        run: npx tsc --noEmit
+      - name: The API types match the API reference
+        run: |
+          npx openapi-typescript ../docs/openapi.json -o /tmp/schema.ts
+          diff -u src/api/schema.ts /tmp/schema.ts
+      - name: Lint (tsc, eslint)
+        run: make -C .. lint-web
+      - name: Unit tests (texts in both languages, helpers)
+        run: npm test
       - name: Build
         run: npx next build
       - name: Dependency audit (npm)
         run: npm audit --audit-level=high
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: [backend, web]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: Browser tests against a stack of their own
+        run: bash infra/e2e.sh
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-tests
+          path: web/test-results
+          retention-days: 7
