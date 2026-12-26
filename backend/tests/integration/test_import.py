@@ -1,4 +1,4 @@
-"""Idempotent import (PLAN.md Task 4)."""
+"""Idempotent import."""
 
 import asyncio
 import multiprocessing

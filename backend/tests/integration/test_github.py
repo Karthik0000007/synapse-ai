@@ -1,4 +1,4 @@
-"""GitHub connector against stored responses (PLAN.md Task 5).
+"""GitHub connector against stored responses.
 
 `contents_*.json` are trimmed real responses from backstage/backstage (Apache-2.0).
 Issue, pull request and comment fixtures are synthetic, in the REST API's shape.
