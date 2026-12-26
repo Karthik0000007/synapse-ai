@@ -4,7 +4,7 @@
 - **Date:** 2026-12-22
 
 ## Context
-Synapse is multi-tenant from the first migration (PLAN.md §2, changes 1–2). A missing `WHERE organization_id = …` in one query must not expose another company's data. Neither must a decision, entity name or edge derived from a restricted document (PLAN.md §4, item 3).
+Synapse is multi-tenant from the first migration. A missing `WHERE organization_id = …` in one query must not expose another company's data. Neither must a decision, entity name or edge derived from a restricted document.
 
 ## Options
 1. **Application checks only.** Every repository method filters by organisation and ACL. One forgotten filter leaks data.
@@ -29,7 +29,7 @@ Option 3.
   - password hashes are reachable only through `find_login()`, executable by `synapse_app` only.
 
 ## Verification
-- `backend/tests/security/` covers the 14 tests of PLAN.md Task 2, plus:
+- `backend/tests/security/` covers reads and writes across organisations, restricted documents and everything derived from them, and the database rules, plus:
   - explicit evidence inserted after its statement is accepted;
   - `find_login` works for the API role and is refused for the worker;
   - every table with `organization_id` has RLS on (catalogue-driven, so future tables are covered);
@@ -42,22 +42,24 @@ Option 3.
   - the chunk ACL;
   - `WITH CHECK`.
 
-## Differences from PLAN.md §7
-The SQL in §7 ran unchanged on PostgreSQL 18 with pgvector 1.0.0. The identity column on `audit_logs` needed no sequence grant. Changes made:
+## What the tests changed in the first design
 
-1. **Added `acl` policy on `graph_nodes`.** §7 left `graph_nodes` without an ACL, so `SELECT id, node_type FROM graph_nodes` showed ana that a decision from D2 exists. This is caught by `test_restricted_decision_node_hidden`. Entity nodes remain visible as bare IDs; their names stay hidden.
-2. **How the migration runs the SQL.** §7 is executed through the raw psycopg cursor with no parameters. Through SQLAlchemy, psycopg treats the `%` in `format('… %I …')` and `RAISE '… % …'` as placeholders.
+1. **Added `acl` policy on `graph_nodes`.** The first design left `graph_nodes` without an ACL, so `SELECT id, node_type FROM graph_nodes` showed ana that a decision from D2 exists. This is caught by `test_restricted_decision_node_hidden`. Entity nodes remain visible as bare IDs; their names stay hidden.
+2. **How the migration runs the SQL.** The SQL is executed through the raw psycopg cursor with no parameters. Through SQLAlchemy, psycopg treats the `%` in `format('… %I …')` and `RAISE '… % …'` as placeholders.
 3. **Roles script.** `01-roles.sql` became `01-roles.sh` so that passwords come from `.env`. It also creates the `vector` extension, because pgvector is not a trusted extension and the owner cannot create it.
 
-## Known gaps (not fixed; for the owner to decide)
-- **Evidence deleted directly.** The "explicit needs evidence" trigger fires on statement INSERT and UPDATE only, so deleting the last evidence row of an explicit statement is not blocked. Task 4 always deletes the whole decision instead. A constraint trigger on `decision_evidence` DELETE would close this.
-- **`users.colleagues` + `UPDATE (locale)`.** These let the API role update a colleague's locale. The API must only update `id = app_user()`. A separate UPDATE policy would enforce it.
-- **`embedding_models`.** The table is global (no RLS) and writable by both application roles. It could be SELECT-only for `synapse_app`.
-- **No `ALTER DEFAULT PRIVILEGES`.** Each future migration must GRANT explicitly. A missing grant fails closed (permission denied), and the RLS test catches a missing policy.
+## Gaps found later
+| Gap | State |
+|---|---|
+| The last evidence of an explicit statement could be deleted | Closed in migration 0003 |
+| The API role could change a colleague's language | Closed in migration 0005 |
+| The API role could write `embedding_models`, a table shared by all organisations | Closed in migration 0005 |
+| No default privileges for future tables | Open on purpose. A forgotten `GRANT` fails closed |
 
 ## Consequences
 - Every database access needs a tenant context. Code that forgets one sees nothing, rather than everything.
-- `decision_readable` runs per row on decision tables. Measure it in the Task 22 load test before adding a materialised visibility table.
+- **Query plans must not be shared.** Pooled connections serve all organisations, and a cached plan for a small one can be a hundred times too slow in a large one. `db/session.py` therefore turns off generic plans.
+- `decision_readable` runs per row on decision tables. Its cost is part of the [performance report](../performance-report.md). Measure again before adding a materialised visibility table.
 - Organisations and users are created by `synapse-admin` as the owner, never by the API.
 
 ## What would change our mind

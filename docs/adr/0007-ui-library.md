@@ -11,7 +11,7 @@ The web app needs accessible, Japanese-first business UI components (tables, for
 2. **freee Vibes.** Its published package supports React ≤ 18, so it cannot be installed next to React 19 without overriding peer dependencies.
 3. **Plain accessible components** written by us. No dependency, but we would rebuild tables, dialogs and focus handling ourselves.
 
-## Spike (PLAN.md Task 1 Step 4, time-boxed to 2 h)
+## Spike
 - Installed `smarthr-ui@105.3.0` and `react-intl@10.2.2` (exact pins) into the Next.js 16.5.3 App Router app.
 - Rendered one `Button` and one `Table` (`Th`, `Td`) inside react-intl's `IntlProvider` (our messages) and SmartHR's own `IntlProvider` and `ThemeProvider`, with `smarthr-ui/smarthr-ui.css` imported.
 - Result: `next build` succeeded (Turbopack, Cache Components on); `tsc --noEmit` is clean.
@@ -24,7 +24,7 @@ Option 1, SmartHR UI. Do not use SmartHR's logo. smarthr-ui ships major versions
 
 ## Consequences
 - Locale handling needs two providers: react-intl for our strings, and SmartHR's for its built-in strings.
-- Accessibility still has to be verified per screen (axe and the freee guidelines, Task 18). A component library does not guarantee it.
+- Accessibility still has to be verified per screen ([results](../accessibility.md)). A component library does not guarantee it.
 
 ## What would change our mind
 - A SmartHR UI major version that drops React 19 support or blocks a Next.js upgrade.

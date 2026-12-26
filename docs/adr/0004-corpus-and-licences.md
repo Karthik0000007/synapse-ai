@@ -4,15 +4,15 @@
 - **Date:** 2026-12-22
 
 ## Context
-Synapse must be demonstrated and evaluated on real engineering decisions. PLAN.md §3 allows only public repositories whose licence permits it, plus synthetic data. Imported text is stored, chunked, shown to users and, later, sent to an LLM provider, so the licence must allow copying and modification.
+Synapse must be demonstrated and evaluated on real engineering decisions. Only public repositories whose licence permits it, and synthetic data, may be used. Imported text is stored, chunked, shown to users and may be sent to an LLM provider, so the licence must allow copying and modification.
 
 ## Options
 1. **Large repositories with everything** (issues, pull requests, discussions). This is realistic, but Backstage alone has about 30,000 issues and pull requests. That means personal data from thousands of contributors and far more API calls than the demo needs.
 2. **ADR folders of a few permissively licensed repositories**, files only. Small, high-signal, and with little personal data.
-3. **Synthetic data only.** Full control, but nothing real to show, and PLAN.md §10 warns that synthetic text is usually easier.
+3. **Synthetic data only.** Full control, but nothing real to show, and synthetic text is usually easier to search.
 
 ## Decision
-Option 2 now. The synthetic company (PLAN.md §10) adds the Japanese and restricted material later. Every repository is listed in `data/corpus.yaml` with its licence, purpose and paths. The connector refuses any repository not listed there (`UnknownRepositoryError`).
+Option 2, plus a synthetic company in `data/synthetic/` for what public ADRs rarely contain: Japanese text, incidents, contradictions, restricted documents and attempted prompt injection. Every synthetic file is marked 架空のデータ. Results for public and synthetic data are always reported separately. Every repository is listed in `data/corpus.yaml` with its licence, purpose and paths. The connector refuses any repository not listed there (`UnknownRepositoryError`).
 
 | Repository | Licence (GitHub licence API, 2026-12-22) | Paths | Why |
 |---|---|---|---|
@@ -40,4 +40,4 @@ Issues and pull requests are off for all three (`issues: false`, `pulls: false`)
 
 ## What would change our mind
 - An evaluation category (e.g. "relationships and history") that cannot reach 15 questions from ADR folders alone. Then enable issues for one repository, with a label filter.
-- A licence change upstream. Re-check before each release (Task 27).
+- A licence change upstream. Re-check before each release.
