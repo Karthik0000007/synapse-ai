@@ -1,6 +1,6 @@
-"""Initial schema, database-enforced rules and row-level security (PLAN.md §7).
+"""Initial schema, database-enforced rules and row-level security.
 
-The SQL below is PLAN.md §7. Any change made because a test proved the plan's SQL wrong
+Any change made because a test proved the reviewed design wrong
 is marked `-- FIX:` and recorded in docs/adr/0003-row-level-security.md.
 
 Revision ID: 0001
@@ -339,7 +339,7 @@ CREATE POLICY acl ON decision_evidence AS RESTRICTIVE FOR SELECT TO synapse_app
 CREATE POLICY acl ON relationships AS RESTRICTIVE FOR SELECT TO synapse_app
   USING (decision_readable(source_node_id, app_user())
      AND decision_readable(target_node_id, app_user()));
--- ADDED (not in PLAN.md §7, see ADR-0003): without this, the bare graph node of a restricted
+-- ADDED after a test showed the leak (see ADR-0003): without this, the bare graph node of a restricted
 -- decision is visible and reveals that the decision exists.
 CREATE POLICY acl ON graph_nodes AS RESTRICTIVE FOR SELECT TO synapse_app
   USING (decision_readable(id, app_user()));

@@ -1,4 +1,4 @@
-"""Alembic environment. Migrations always run as synapse_owner (PLAN.md §3)."""
+"""Alembic environment. Migrations always run as synapse_owner."""
 
 from logging.config import fileConfig
 

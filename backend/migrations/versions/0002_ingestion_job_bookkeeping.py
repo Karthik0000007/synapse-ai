@@ -1,6 +1,6 @@
-"""Ingestion job bookkeeping and the stale-job reaper (PLAN.md Task 4).
+"""Ingestion job bookkeeping and the stale-job reaper.
 
-Not in PLAN.md §7:
+Adds:
 - started_at / finished_at: a second run fetches only what changed since the last
   successful run started (`since`).
 - documents_created / _updated / _unchanged: an import run can report "zero created".
