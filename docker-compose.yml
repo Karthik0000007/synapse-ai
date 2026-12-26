@@ -59,7 +59,7 @@ services:
       retries: 30
 
   redis:
-    image: redis:8.8.6
+    image: redis:8.12.2
     user: "999:999"
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports: ["127.0.0.1:${SYNAPSE_REDIS_PORT:-56379}:6379"]
@@ -178,7 +178,7 @@ services:
     ports: ["127.0.0.1:16686:16686"]
 
   grafana:
-    image: grafana/grafana:13.0.16
+    image: grafana/grafana:13.4.1
     profiles: [observability]
     environment:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
