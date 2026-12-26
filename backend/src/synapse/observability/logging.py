@@ -1,29 +1,52 @@
 """Structured JSON logging.
 
-Rule (PLAN.md §3): log IDs, counts, durations and error codes only. Never source text,
+Rule: log IDs, counts, durations and error codes only. Never source text,
 prompts, answers, emails or tokens. Callers pass keyword fields; there is no free-text payload.
+
+Libraries do not know this rule. Uvicorn and Celery print the text of an exception, and that text
+can quote a document. So `configure_logging` takes over their loggers, and a record from outside
+Synapse keeps only its message template, without the values.
 """
 
 import json
 import logging
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
+from types import TracebackType
 from typing import Any
 
 _RESERVED = set(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {"message", "asctime"}
 
 
+def where(traceback: TracebackType | None) -> str | None:
+    """`file:line` of the last Synapse function in a traceback, else of the last function."""
+    found = None
+    ours = False
+    while traceback is not None:
+        path = Path(traceback.tb_frame.f_code.co_filename)
+        mine = "synapse" in path.parts and "site-packages" not in path.parts
+        if mine or not ours:
+            found = f"{path.name}:{traceback.tb_lineno}"
+        ours = ours or mine
+        traceback = traceback.tb_next
+    return found
+
+
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
+        ours = record.name.split(".")[0] == "synapse"
         payload: dict[str, Any] = {
             "ts": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "level": record.levelname.lower(),
             "logger": record.name,
-            "event": record.getMessage(),
+            "event": record.getMessage() if ours else str(record.msg).split("\n")[0][:200],
         }
-        payload.update({k: v for k, v in vars(record).items() if k not in _RESERVED})
+        if ours:
+            payload.update({k: v for k, v in vars(record).items() if k not in _RESERVED})
         if record.exc_info and record.exc_info[0] is not None:
             payload["error"] = record.exc_info[0].__name__  # type only, never the message
+            payload["where"] = where(record.exc_info[2])
         return json.dumps(payload, default=str, ensure_ascii=False)
 
 
@@ -39,6 +62,13 @@ def configure_logging(level: str = "INFO") -> None:
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level.upper())
+    for name in ("uvicorn", "uvicorn.error", "celery", "celery.task"):
+        library = logging.getLogger(name)
+        library.handlers[:] = []
+        library.propagate = True
+    access = logging.getLogger("uvicorn.access")  # one line per request, with the search text
+    access.handlers[:] = []
+    access.propagate = False
     # httpx logs full request URLs at INFO; keep it at WARNING.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
