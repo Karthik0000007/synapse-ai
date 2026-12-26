@@ -1,161 +1,125 @@
 # Synapse AI
 
-**Decision intelligence for engineering teams.** Synapse reads the places where engineering decisions get written down (architecture decision records, Markdown docs, GitHub issues and pull requests, in Japanese and English) and turns them into a searchable, access-controlled record of *what was decided and why*.
+[日本語](README.ja.md) · [Architecture](docs/architecture.md) · [Evaluation](docs/evaluation-report.md) · [Threat model](docs/threat-model.md)
 
-A year after a decision, the reasons for it are usually scattered across documents in two languages, and an LLM chatbot over those documents will confidently invent the missing parts. Synapse is built the other way round. Every decision is tied to the exact passage it came from, and nobody sees a decision unless they are allowed to read every document behind it. When the evidence isn't there, Synapse says so instead of guessing.
+**Synapse answers "why did we decide this?" and shows the passage that proves it.** It reads the places where engineering teams write decisions down (decision records, Markdown, GitHub issues and pull requests, in Japanese and English) and turns them into a reviewed record of what was decided and why.
 
-## What Synapse does
+![A question in Japanese and an answer with labelled, numbered statements](docs/images/answer.png)
 
-### Ingests engineering knowledge from GitHub and Markdown
-- **GitHub connector:**
-  - Imports repository files through the git trees API, and issues and pull requests with their comments. GitHub Discussions are available over GraphQL behind a flag.
-  - Follows `Link` pagination and waits out rate limits using `x-ratelimit-reset` or `Retry-After`.
-  - Each new run fetches only what changed since the last successful run.
-  - The access token is held as a secret and never appears in logs or `repr()`.
-- **Markdown connector:** imports local folders. ADR directories are recognised automatically.
-- **Idempotent imports:**
-  - Re-running an import, or running two at once, never creates duplicate documents.
-  - Each document is imported in its own transaction, so a partial run leaves nothing half-written.
-- **Resilient jobs:**
-  - Import jobs heartbeat as they go. A worker that dies mid-import is detected, and its job is re-queued and finished cleanly, up to three attempts.
-  - A forbidden or missing resource marks the job `partial` and the rest of the import continues.
-- **Evidence that survives edits:**
-  - When a source document changes, Synapse re-anchors existing evidence quotes to their new position.
-  - If a quote has disappeared or become ambiguous, the decision built on it is withdrawn and queued for re-extraction. An audit entry is written; nothing is silently kept.
+A year after a decision, its reasons are scattered over documents in two languages. A chatbot over those documents invents whatever is missing. Synapse is built the other way round:
 
-### Understands Japanese and English text
-- **Shared tokenizer:** documents and queries go through the same [SudachiPy](https://github.com/WorksApplications/SudachiPy) pipeline. It normalises forms (full-width and half-width characters, `㍿`, katakana variants) and drops particles, auxiliaries and light verbs.
-- **Language detection:** each document is classified as `ja`, `en` or `mixed`.
-- **Faithful chunking:**
-  - Every chunk is an exact slice of the stored text, so offsets always point at real characters.
-  - Chunks never cross a heading, keep fenced code blocks whole, carry their heading path (`Context > Options`), and overlap at sentence boundaries.
-- **Never-altered text:** stored text is never normalised. Normalisation happens only when computing search terms.
+- **Every statement has a source.** The program looks up each quote in the original text. A quote that is not there, word for word, is thrown away.
+- **Documented and inferred are never mixed.** Each sentence is labelled 文書に明記 (documented) or AIによる推定 (inferred by AI).
+- **People decide.** An extracted decision counts only after a reviewer has approved it.
+- **No evidence, no answer.** Synapse says what is missing instead of guessing.
+- **Access is enforced by the database.** Text that you may not read never reaches the model, the search results or an error message.
 
-### Keeps every tenant's data apart in the database itself
-- **Row-level security:**
-  - PostgreSQL RLS enforces isolation on every tenant table: an organisation sees only its own rows, and restricted documents are visible only to the people on their access list.
-  - The rules are enforced by the database, not left to application code that might forget a `WHERE` clause.
-- **Unprivileged application roles:** the API and the worker run as separate roles. These roles own no tables, cannot bypass RLS, cannot read password hashes, and cannot rewrite the audit log.
-- **Derived data follows its sources:** a decision is visible only if the reader can see **every** document it was derived from. Entities and graph nodes linked to restricted documents stay hidden too.
-- **Provenance rules in the schema:**
-  - An `explicit` statement cannot exist without an evidence quote, and an `inferred` one can never be promoted to `explicit`.
-  - Deleting a document deletes the decisions built on it.
+## What it does
 
-### Protects personal data from the start
-- **Redaction before storage:**
-  - Email addresses are removed before anything is stored.
-  - GitHub `@handles` are replaced with stable per-organisation pseudonyms (`@user-1a2b3c4d`).
-- **Logs without content:** logs carry IDs, counts, durations and error codes only, never document text, tokens or emails.
-- **Licensed corpus only:** the demo corpus uses only public repositories whose licences were checked and recorded (see [Corpus](#corpus)).
+| | |
+|---|---|
+| **Import** | GitHub files, issues and pull requests, and Markdown folders. Repeated or interrupted imports create no duplicates. Email addresses are removed and GitHub handles replaced by pseudonyms before anything is stored |
+| **Extract** | A language model proposes decisions, reasons, alternatives and links between decisions. PLaMo, Sakura AI Engine or a local model through Ollama |
+| **Review** | Approve, reject, correct, and record that one decision replaced another. Old decisions stay readable |
+| **Search** | BM25 over Japanese morphological analysis (SudachiPy), optional embeddings, and one step through the graph of decisions |
+| **Answer** | Short statements with numbered sources. If the model is unavailable, you still get the passages |
+| **Delete** | A deleted document takes everything derived from it along, does not return with the next import, and stays deleted after a backup is restored |
 
-## Architecture
+The interface is in Japanese and English, works with a keyboard alone, and uses [SmartHR UI](https://github.com/kufu/smarthr-ui).
 
-Synapse is a **modular monolith**: one Python package (`backend/src/synapse/`) that runs as an API, a background worker and operator commands, all from one container image.
+| Graph of a decision | Review with the quoted passage |
+|---|---|
+| ![Graph](docs/images/graph.png) | ![Review](docs/images/review.png) |
+
+## Made for Japanese text
+- **Offsets survive Unicode.** `㍿` becomes `株式会社` under NFKC and shifts every later position. Synapse never normalises stored text. It keeps a map back to the original.
+- **Search knows words, not spaces.** Full-width, half-width and spelling variants (サーバ / サーバー / ｻｰﾊﾞｰ) match. The evaluation shows the difference to PostgreSQL's own full-text search.
+- **Dates** such as 令和5年2月14日 are read correctly. Times are shown in Japan time to Japanese users.
+- **Rare characters** such as 𠮷 and emoji are quoted whole, although Python and JavaScript count them differently.
+- **Data can stay in Japan** or on your own machine. A provider that trains on its input is refused unless an organisation allows it.
+
+## Results
+How often are the labelled passages among the first five results? 40 development questions in Japanese and English, 35 of them with an answer, over 76 documents. In brackets: the 95% interval.
+
+<!-- begin:search-en -->
+| Search | Model | All | Japanese | English | Other language | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| R0 PostgreSQL full-text search | – | 0.10 (0.01–0.20) | 0.00 (0.00–0.00) | 0.27 (0.08–0.50) | 0.00 (0.00–0.00) | 50 / 240 ms |
+| R1 BM25 over Japanese word analysis | – | 0.74 (0.60–0.87) | 0.87 (0.70–1.00) | 0.85 (0.62–1.00) | 0.29 (0.00–0.57) | 175 / 347 ms |
+| R2 Vectors only | multilingual-e5-small | 0.74 (0.59–0.86) | 0.92 (0.82–1.00) | 0.77 (0.54–1.00) | 0.29 (0.00–0.57) | 76 / 278 ms |
+| R3 BM25 + vectors | multilingual-e5-small | 0.82 (0.70–0.93) | 0.92 (0.82–1.00) | 0.92 (0.77–1.00) | 0.43 (0.14–0.86) | 123 / 409 ms |
+| R4 + decision graph | multilingual-e5-small | 0.82 (0.70–0.93) | 0.92 (0.82–1.00) | 0.92 (0.77–1.00) | 0.43 (0.14–0.86) | 146 / 343 ms |
+| R5 + reranking | multilingual-e5-small | 0.71 (0.57–0.86) | 0.80 (0.60–0.97) | 0.77 (0.54–1.00) | 0.43 (0.14–0.71) | 759 / 1627 ms |
+| R2 Vectors only | ruri-v3-130m | 0.89 (0.79–0.98) | 0.88 (0.72–1.00) | 0.92 (0.77–1.00) | 0.86 (0.57–1.00) | 123 / 375 ms |
+| R3 BM25 + vectors | ruri-v3-130m | 0.84 (0.71–0.94) | 0.88 (0.72–1.00) | 0.92 (0.77–1.00) | 0.57 (0.14–0.86) | 113 / 237 ms |
+| R4 + decision graph | ruri-v3-130m | 0.84 (0.71–0.94) | 0.88 (0.72–1.00) | 0.92 (0.77–1.00) | 0.57 (0.14–0.86) | 160 / 342 ms |
+| R5 + reranking | ruri-v3-130m | 0.71 (0.57–0.86) | 0.80 (0.60–0.97) | 0.77 (0.54–1.00) | 0.43 (0.14–0.71) | 1352 / 3164 ms |
+<!-- end:search-en -->
+
+- **Japanese needs word analysis:** PostgreSQL's own search found none of the passages for Japanese questions.
+- **Embeddings mainly help across languages**, for example with a Japanese question about an English document.
+- **What did not help is in the report too:** a small reranker made results worse, and fusion was not better than vectors alone.
+
+The [evaluation report](docs/evaluation-report.md) lists missed targets, every failed question with its cause, and what was not measured. The tables are generated from the [raw reports](evaluation/reports/).
+
+## Try it
+You need Docker with Compose, GNU make and about 4 GB of free memory. On Windows, use Git Bash.
+
+```sh
+cp .env.example .env
+# in .env:  SYNAPSE_LLM_PROVIDER=fake      a scripted model, no key needed
+#           SYNAPSE_DEMO_PASSWORD=...      at least 12 characters
+make up                                    # build and start; waits until healthy
+make demo                                  # demo users and a fictional company with 60 documents
+make extract REPO=synthetic/hayate-bin     # propose decisions
+```
+
+Open <http://localhost:3000> and log in as `reviewer@demo.synapse.example`. Approve a decision, then ask about it. The [demo script](docs/demo-script.md) leads through it in four minutes.
+
+For real documents, set `SYNAPSE_LLM_PROVIDER` to `plamo`, `sakura` or `ollama`, and run `make ingest REPO=backstage/backstage`. Read [privacy and data flow](docs/privacy-and-data-flow.md) before you send documents to a provider.
+
+## How it works
 
 ```mermaid
 flowchart LR
-  W[Web<br/>Next.js · SmartHR UI · ja/en] --> A[API<br/>FastAPI · role synapse_app]
-  A -->|tenant_session| PG[(PostgreSQL 18 + pgvector<br/>RLS on every tenant table)]
-  A -->|enqueue| R[(Redis)]
-  R --> K[Worker<br/>Celery + beat · role synapse_worker]
-  K -->|read-only| GH[(GitHub REST / GraphQL)]
-  K -->|tenant_session| PG
-  M[migrate / synapse-admin<br/>role synapse_owner] -->|DDL, operator commands| PG
+  W[Web<br/>Next.js · ja / en] --> A[API<br/>FastAPI]
+  A --> PG[(PostgreSQL + pgvector<br/>row-level security)]
+  A -->|passages you may read| L[[Model provider]]
+  A -->|tasks| R[(Redis)] --> K[Worker<br/>Celery]
+  K --> GH[(GitHub)]
+  K --> PG
+  K -->|one document at a time| L
 ```
 
-| Layer | Technology |
+One Python package runs as API and worker. PostgreSQL holds the records, the search index, the vectors and the graph, so one set of access rules covers all of them. Chunking, BM25, rank fusion, quote verification and citation checks are our own code, without a framework.
+
+| To learn about | Read |
 |---|---|
-| API | Python 3.12, FastAPI, Pydantic |
-| Data | PostgreSQL 18 with pgvector, SQLAlchemy 2 (async, psycopg 3), Alembic |
-| Background work | Celery with Redis, plus a beat schedule that recovers stale jobs |
-| Text | SudachiPy (Japanese morphological analysis) |
-| Web | Next.js 16, React 19, SmartHR UI, react-intl (Japanese and English) |
-| Quality | pytest, Hypothesis, ruff, mypy (strict on core modules), import-linter, pip-audit, npm audit |
+| The design and its reasons | [Architecture](docs/architecture.md), [low-level design](docs/low-level-design.md), [database](docs/database-design.md), [decision records](docs/adr/) |
+| Security and privacy | [Threat model](docs/threat-model.md), [privacy and data flow](docs/privacy-and-data-flow.md) |
+| Quality | [Method](docs/evaluation-methodology.md), [results](docs/evaluation-report.md), [performance](docs/performance-report.md), [accessibility](docs/accessibility.md) |
+| Running it | [Deployment](docs/deployment-guide.md), [runbook](docs/runbook.md), [production readiness](docs/production-readiness.md) |
 
-Module boundaries are enforced by `import-linter`: `domain` imports nothing else from Synapse, and `retrieval` and `answering` cannot import `ingestion`.
-
-There's more in [`docs/`](docs/):
-- [Architecture](docs/architecture.md)
-- [Database design](docs/database-design.md)
-- [Product requirements](docs/product-requirements.md)
-- Architecture decision records in [`docs/adr/`](docs/adr/)
-
-## Getting started
-
-**Requirements:** Docker with Compose v2, GNU make, [uv](https://docs.astral.sh/uv/) ≥ 0.14, and Node.js ≥ 20.9. On Windows, run `make` from Git Bash.
-
+## Development
 ```sh
-cp .env.example .env    # development values; add GITHUB_TOKEN for higher GitHub API limits
-make up                 # build and start db, redis, migrate, api, worker and web; waits until healthy
+make deps     # install dependencies
+make test     # backend and web unit tests
+make e2e      # browser tests against a stack of their own
+make lint     # ruff, mypy, import rules, TypeScript, ESLint
+make audit    # known vulnerabilities in dependencies
+make help     # everything else
 ```
 
-| Service | Address |
-|---|---|
-| API health | http://127.0.0.1:8000/healthz |
-| API readiness (checks DB and Redis) | http://127.0.0.1:8000/readyz |
-| Web | http://127.0.0.1:3000 |
+## Limits
+- **No person has checked the benchmark questions yet,** so the results are provisional.
+- **The Japanese texts were written by an AI model** and have not been reviewed by a fluent speaker.
+- PLaMo and Sakura have been tested only against simulated replies.
+- A checked citation proves that the passage exists, not that it supports the sentence. That stays the reader's judgement.
+- No outside security review, no legal assessment, no single sign-on. See [production readiness](docs/production-readiness.md).
+- Not included: Slack, Teams, Jira, Confluence.
 
-### Import a repository
+## How this was built
+Synapse was built with [Claude Code](https://claude.com/claude-code). The owner set the goals, the constraints and the plan. Claude Code wrote the code, the tests, the documents and the synthetic data.
 
-```sh
-make ingest REPO=backstage/backstage
-```
-
-This creates the demo organisation if needed, runs the import job, and prints what changed. Run it again and nothing new is created: every document comes back `unchanged`. Repositories must be listed in [`data/corpus.yaml`](data/corpus.yaml) together with their licence.
-
-### Operator commands
-
-Organisations, users and repositories are created by an operator with `synapse-admin`, never through the web UI:
-
-```sh
-synapse-admin create-org | create-user | add-member | add-repo | ingest
-```
-
-### Development
-
-```sh
-make deps      # install backend (uv) and web (npm) dependencies
-make test      # backend test suite: unit, integration and security (uses the synapse_test database)
-make lint      # ruff, mypy, import-linter, tsc
-make audit     # dependency vulnerability audit (Python and npm)
-make migrate   # apply database migrations as the owner role
-make help      # list every target
-```
-
-The security suite in `backend/tests/security/` tests the isolation rules described above directly against PostgreSQL. It covers:
-- cross-tenant reads and writes;
-- restricted documents and the decisions derived from them;
-- the append-only audit log;
-- role privileges.
-
-CI runs lint, type checks, import contracts, the full test suite and both dependency audits on every push to `main` and on every pull request.
-
-## Project layout
-
-```
-backend/
-  src/synapse/
-    api/            FastAPI app and health endpoints
-    db/             tenant_session and ORM models
-    ingestion/      connectors, redaction, chunking, importer, import jobs
-    text/           language detection, Sudachi search terms, Markdown parsing
-    worker/         Celery app and tasks
-    observability/  structured JSON logging
-    admin.py        synapse-admin CLI
-  migrations/       Alembic migrations (schema, RLS policies, triggers)
-  tests/            unit, integration and security tests
-web/                Next.js front end (ja / en)
-infra/docker/       Dockerfiles and database role initialisation
-data/corpus.yaml    licensed public repositories for the demo corpus
-docs/               architecture, database design, requirements, ADRs
-```
-
-## Corpus
-
-Imported documents remain under their own licences. Each licence was checked through the GitHub licence API and recorded in [ADR-0004](docs/adr/0004-corpus-and-licences.md).
-
-| Repository | Licence | Imported content |
-|---|---|---|
-| [backstage/backstage](https://github.com/backstage/backstage) | Apache-2.0 | Architecture decision records |
-| [thomvaill/log4brains](https://github.com/thomvaill/log4brains) | Apache-2.0 | Architecture decision records |
-| [alphagov/govuk-aws](https://github.com/alphagov/govuk-aws) | MIT | Architecture decision records |
+## Licence
+[Apache-2.0](LICENSE). Imported documents keep their own licences: the demo uses decision records of [Backstage](https://github.com/backstage/backstage) (Apache-2.0), [log4brains](https://github.com/thomvaill/log4brains) (Apache-2.0) and [govuk-aws](https://github.com/alphagov/govuk-aws) (MIT). 株式会社ハヤテ便 is a fictional company.
