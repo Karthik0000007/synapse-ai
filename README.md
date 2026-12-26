@@ -126,8 +126,5 @@ The next steps towards use in Japanese companies, in this order:
 3. **A checked benchmark.** People verify the draft questions. Then the 80 test questions, unused so far, are run for the final results.
 4. **Security and legal review.** An outside security review and a legal assessment, including Japan's Act on the Protection of Personal Information (APPI), before Synapse handles a company's real data.
 
-## How this was built
-Synapse was built with [Claude Code](https://claude.com/claude-code). The owner set the goals, the constraints and the plan. Claude Code wrote the code, the tests, the documents and the synthetic data.
-
 ## Licence
 [Apache-2.0](LICENSE). Imported documents keep their own licences: the demo uses decision records of [Backstage](https://github.com/backstage/backstage) (Apache-2.0), [log4brains](https://github.com/thomvaill/log4brains) (Apache-2.0) and [govuk-aws](https://github.com/alphagov/govuk-aws) (MIT). 株式会社ハヤテ便 is a fictional company.
