@@ -9,11 +9,29 @@ x-common-env: &common-env
   SYNAPSE_DB_NAME: ${SYNAPSE_DB_NAME:-synapse}
   SYNAPSE_REDIS_URL: redis://redis:6379/0
   SYNAPSE_LOG_LEVEL: ${SYNAPSE_LOG_LEVEL:-INFO}
+  SYNAPSE_OTLP_ENDPOINT: ${SYNAPSE_OTLP_ENDPOINT:-}
+  SYNAPSE_EMBEDDING_MODEL: ${SYNAPSE_EMBEDDING_MODEL:-}
+  HF_HOME: /var/cache/synapse/models
+
+# For the processes that call a model: the worker extracts decisions, the API writes answers.
+x-llm-env: &llm-env
+  SYNAPSE_LLM_PROVIDER: ${SYNAPSE_LLM_PROVIDER:-none}
+  SYNAPSE_LLM_MODEL: ${SYNAPSE_LLM_MODEL:-}
+  PLAMO_API_KEY: ${PLAMO_API_KEY:-}
+  SYNAPSE_PLAMO_PLAN: ${SYNAPSE_PLAMO_PLAN:-free}
+  SAKURA_API_KEY: ${SAKURA_API_KEY:-}
+  SYNAPSE_OLLAMA_URL: http://host.docker.internal:11434
+  SYNAPSE_OLLAMA_CONTEXT: ${SYNAPSE_OLLAMA_CONTEXT:-8192}
+  SYNAPSE_LLM_CACHE: ${SYNAPSE_LLM_CACHE:-false}
+  SYNAPSE_LLM_CACHE_DIR: /var/cache/synapse/llm
 
 x-backend: &backend
   build:
     context: .
     dockerfile: infra/docker/backend.Dockerfile
+    args:
+      # "embeddings" adds vector search (several hundred megabytes)
+      EXTRAS: ${SYNAPSE_BACKEND_EXTRAS:-}
   image: synapse-backend:dev
   read_only: true
   tmpfs: [/tmp]
@@ -23,6 +41,8 @@ x-backend: &backend
 services:
   db:
     image: pgvector/pgvector:1.0.0-pg18
+    # Without this, a refused row is written to the log with its content.
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       SYNAPSE_OWNER_PASSWORD: ${SYNAPSE_OWNER_PASSWORD:?}
@@ -62,9 +82,16 @@ services:
   api:
     <<: *backend
     environment:
-      <<: *common-env
+      <<: [*common-env, *llm-env]
+      SYNAPSE_LLM_CACHE: "false"  # questions are never written to disk
       SYNAPSE_APP_PASSWORD: ${SYNAPSE_APP_PASSWORD:?}
-    ports: ["127.0.0.1:8000:8000"]
+      SYNAPSE_PUBLIC_ORIGINS: ${SYNAPSE_PUBLIC_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      SYNAPSE_ANSWER_TIMEOUT_S: ${SYNAPSE_ANSWER_TIMEOUT_S:-60}
+      SYNAPSE_GITHUB_WEBHOOK_SECRET: ${SYNAPSE_GITHUB_WEBHOOK_SECRET:-}
+      FORWARDED_ALLOW_IPS: "*"  # only the web container and this machine can reach the API
+    volumes: [models:/var/cache/synapse]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:${SYNAPSE_API_PORT:-8000}:8000"]
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
@@ -77,10 +104,14 @@ services:
   worker:
     <<: *backend
     environment:
-      <<: *common-env
+      <<: [*common-env, *llm-env]
       SYNAPSE_WORKER_PASSWORD: ${SYNAPSE_WORKER_PASSWORD:?}
       SYNAPSE_REDACTION_SECRET: ${SYNAPSE_REDACTION_SECRET:?}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      SYNAPSE_WORKER_METRICS_PORT: "9100"
+      PROMETHEUS_MULTIPROC_DIR: /tmp/metrics
+    volumes: [llmcache:/var/cache/synapse]
+    extra_hosts: ["host.docker.internal:host-gateway"]
     command: ["celery", "-A", "synapse.worker.app", "worker", "--beat", "--loglevel=INFO",
               "--concurrency=2", "--schedule=/tmp/celerybeat-schedule"]
     depends_on:
@@ -98,11 +129,14 @@ services:
     <<: *backend
     profiles: [tools]
     environment:
-      <<: *common-env
+      <<: [*common-env, *llm-env]
       SYNAPSE_OWNER_PASSWORD: ${SYNAPSE_OWNER_PASSWORD:?}
+      SYNAPSE_DEMO_PASSWORD: ${SYNAPSE_DEMO_PASSWORD:-}
       SYNAPSE_WORKER_PASSWORD: ${SYNAPSE_WORKER_PASSWORD:?}
       SYNAPSE_REDACTION_SECRET: ${SYNAPSE_REDACTION_SECRET:?}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    volumes: [llmcache:/var/cache/synapse]
+    extra_hosts: ["host.docker.internal:host-gateway"]
     entrypoint: ["synapse-admin"]
     restart: "no"
     depends_on:
@@ -114,7 +148,9 @@ services:
       context: .
       dockerfile: infra/docker/web.Dockerfile
     image: synapse-web:dev
-    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      SYNAPSE_API_URL: http://api:8000
+    ports: ["127.0.0.1:${SYNAPSE_WEB_PORT:-3000}:3000"]
     read_only: true
     tmpfs: [/tmp]
     security_opt: ["no-new-privileges:true"]
@@ -122,10 +158,38 @@ services:
     depends_on:
       api: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/ja/login"]
       interval: 5s
       timeout: 3s
       retries: 20
 
+  # `make observe`: metrics, traces and a dashboard, on this machine only.
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: [observability]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    volumes: ["./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro",
+              "./infra/observability/alerts.yml:/etc/prometheus/alerts.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    profiles: [observability]
+    ports: ["127.0.0.1:16686:16686"]
+
+  grafana:
+    image: grafana/grafana:13.0.16
+    profiles: [observability]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes: ["./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro",
+              "./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro"]
+    ports: ["127.0.0.1:3001:3000"]
+
 volumes:
   pgdata:
+  llmcache:
+  models:

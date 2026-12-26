@@ -1,6 +1,6 @@
 #!/bin/bash
 # Runs once, when the database volume is first created (docker-entrypoint-initdb.d).
-# Three roles (PLAN.md §7):
+# Three roles:
 #   synapse_owner  - owns the schema; Alembic migrations run as this role
 #   synapse_app    - the API; NOBYPASSRLS
 #   synapse_worker - Celery; NOBYPASSRLS
