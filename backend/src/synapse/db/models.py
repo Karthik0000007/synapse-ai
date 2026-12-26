@@ -175,6 +175,7 @@ class DecisionEvidence(Base):
     start_offset: Mapped[int]
     end_offset: Mapped[int]
     quote: Mapped[str]
+    purpose: Mapped[str]
 
 
 class Relationship(Base):
@@ -200,12 +201,44 @@ class IngestionJob(Base):
     documents_seen: Mapped[int]
     documents_failed: Mapped[int]
     error_code: Mapped[str | None]
-    # Added in migration 0002 (not in PLAN.md §7).
+    # Added in migration 0002.
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     documents_created: Mapped[int]
     documents_updated: Mapped[int]
     documents_unchanged: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    documents_skipped: Mapped[int]
+
+
+class ExtractionRun(Base):
+    __tablename__ = "extraction_runs"
+    organization_id: Mapped[uuid.UUID]
+    document_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    checksum: Mapped[str] = mapped_column(String(64))
+    extractor_version: Mapped[str]
+    state: Mapped[str]
+    accepted: Mapped[int]
+    rejected_no_evidence: Mapped[int]
+    duplicates: Mapped[int]
+    error_code: Mapped[str | None]
+    finished_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class DecisionReference(Base):
+    __tablename__ = "decision_references"
+    organization_id: Mapped[uuid.UUID]
+    decision_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    direction: Mapped[str] = mapped_column(primary_key=True)
+    reference: Mapped[str] = mapped_column(primary_key=True)
+
+
+class DocumentTombstone(Base):
+    __tablename__ = "document_tombstones"
+    organization_id: Mapped[uuid.UUID]
+    repository_id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    key_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    deleted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class AuditLog(Base):

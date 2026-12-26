@@ -33,7 +33,7 @@ class Settings(BaseSettings):
 
     redis_url: str = "redis://127.0.0.1:56379/0"
 
-    # Key material for pseudonymising GitHub handles (Task 4). Per organisation keys are
+    # Key material for pseudonymising GitHub handles. Per organisation keys are
     # derived from it, so it must never change once data has been imported.
     redaction_secret: SecretStr = SecretStr("")
 
@@ -43,9 +43,47 @@ class Settings(BaseSettings):
         default=SecretStr(""), validation_alias=AliasChoices("GITHUB_TOKEN", "SYNAPSE_GITHUB_TOKEN")
     )
     corpus_file: Path = _REPO_ROOT / "data" / "corpus.yaml"
+    # Password of the demo users. Empty: `seed-demo` generates one and prints it once.
+    demo_password: SecretStr = SecretStr("")
+    synthetic_dir: Path = _REPO_ROOT / "data" / "synthetic"
 
-    readiness_timeout_s: float = 1.0
+    # LLM provider for extraction (ADR-0008). With "none", importing works and nothing is
+    # extracted. An empty model means the provider's default.
+    llm_provider: Literal["none", "plamo", "sakura", "ollama", "fake"] = "none"
+    llm_model: str = ""
+    plamo_api_key: SecretStr = Field(
+        default=SecretStr(""), validation_alias=AliasChoices("PLAMO_API_KEY")
+    )
+    # "free" trains on inputs. Set "standard" only if the key belongs to that plan.
+    plamo_plan: Literal["free", "standard"] = "free"
+    sakura_api_key: SecretStr = Field(
+        default=SecretStr(""), validation_alias=AliasChoices("SAKURA_API_KEY")
+    )
+    ollama_url: str = "http://127.0.0.1:11434"
+    ollama_context: int = 8192
+    # Replies are cached only for organisations that allow training providers.
+    llm_cache: bool = False
+    llm_cache_dir: Path = _REPO_ROOT / ".cache" / "llm"
+
+    # Vector search needs the `embeddings` extra. Empty: BM25 and the graph only.
+    embedding_model: str = ""
+
+    # Origins whose pages may change data, separated by commas.
+    public_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    answer_timeout_s: float = 60.0
+    # Shared secret of the GitHub webhook. Empty: the endpoint is off.
+    github_webhook_secret: SecretStr = SecretStr("")
+
+    otlp_endpoint: str = ""  # e.g. http://jaeger:4318. Empty: no traces.
+    worker_metrics_port: int = 0  # 0: the worker serves no metrics
+
+    readiness_timeout_s: float = 1.0  # the probe only; requests wait longer
+    connection_timeout_s: float = 5.0
     log_level: str = "INFO"
+
+    @property
+    def allowed_origins(self) -> frozenset[str]:
+        return frozenset(o.strip().rstrip("/") for o in self.public_origins.split(",") if o.strip())
 
     def database_url(self, role: DbRole, *, driver: str = "psycopg") -> str:
         user, password = {
