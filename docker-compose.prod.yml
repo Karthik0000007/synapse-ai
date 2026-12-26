@@ -1,0 +1,53 @@
+# One server with HTTPS. Use it through infra/deploy.sh, on top of docker-compose.yml.
+# Only Caddy is reachable from outside. The database, Redis and the API publish no port.
+
+x-production: &production
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  caddy:
+    <<: *production
+    image: caddy:2.11.9-alpine
+    environment:
+      SYNAPSE_DOMAIN: ${SYNAPSE_DOMAIN:?set SYNAPSE_DOMAIN, for example synapse.example.jp}
+      SYNAPSE_ACME_EMAIL: ${SYNAPSE_ACME_EMAIL:?set an address for certificate notices}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      web: { condition: service_healthy }
+
+  db:
+    <<: *production
+    ports: !reset []
+    shm_size: 256m
+
+  redis:
+    <<: *production
+    ports: !reset []
+
+  api:
+    <<: *production
+    ports: !reset []
+    environment:
+      SYNAPSE_PUBLIC_ORIGINS: https://${SYNAPSE_DOMAIN:?}
+    mem_limit: ${SYNAPSE_API_MEMORY:-2g}
+
+  worker:
+    <<: *production
+    mem_limit: ${SYNAPSE_WORKER_MEMORY:-3g}
+
+  web:
+    <<: *production
+    ports: !reset []
+    mem_limit: 512m
+
+volumes:
+  caddy:

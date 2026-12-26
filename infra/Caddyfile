@@ -1,0 +1,17 @@
+# The only public entrance. Certificates are obtained and renewed automatically.
+{
+	email {$SYNAPSE_ACME_EMAIL}
+}
+
+{$SYNAPSE_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# Caddy replaces any X-Forwarded-For sent by a client, so login limits see real addresses.
+	reverse_proxy web:3000
+}
