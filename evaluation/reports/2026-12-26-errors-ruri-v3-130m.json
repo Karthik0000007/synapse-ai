@@ -1,0 +1,311 @@
+{
+ "at": "2026-12-26T10:24:16+00:00",
+ "model": "cl-nagoya/ruri-v3-130m",
+ "split": "dev",
+ "code_checksum": "fb69b480d8dd",
+ "corpus_checksum": "a31319049f77",
+ "missed": [
+  {
+   "id": "dev-why-02",
+   "category": "rationale",
+   "question": "監査ログの保存先をPostgreSQLに移した理由を教えてください。",
+   "R3": {
+    "ranks": [
+     7,
+     8
+    ],
+    "first_five": [
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > 理由",
+     "synthetic/adr/0001-audit-log-store.md > 決定",
+     "synthetic/adr/0021-audit-log-archive.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > ADR-0001 監査ログの保存先"
+    ]
+   },
+   "R2": {
+    "ranks": [
+     9,
+     6
+    ],
+    "first_five": [
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > 理由",
+     "synthetic/adr/0001-audit-log-store.md > 決定",
+     "synthetic/adr/0021-audit-log-archive.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > ADR-0001 監査ログの保存先"
+    ]
+   },
+   "R1": {
+    "ranks": [
+     8,
+     13
+    ],
+    "first_five": [
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > 理由",
+     "synthetic/adr/0001-audit-log-store.md > 決定",
+     "synthetic/adr/0021-audit-log-archive.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > ADR-0001 監査ログの保存先"
+    ]
+   }
+  },
+  {
+   "id": "dev-why-05",
+   "category": "rationale",
+   "question": "Why did we move secrets out of environment files?",
+   "R3": {
+    "ranks": [
+     23
+    ],
+    "first_five": [
+     "synthetic/adr/0106-secrets.md > Decision",
+     "synthetic/mixed/0206-ci-hosted.md > 理由 / Rationale",
+     "synthetic/incidents/2024-05-leaked-key.md > Incident: leaked staging key (May 2024)",
+     "synthetic/mixed/0206-ci-hosted.md > 決定 / Decision",
+     "backstage/docs/architecture-decisions/adr013-use-node-fetch.md > Consequences"
+    ]
+   },
+   "R2": {
+    "ranks": [
+     7
+    ],
+    "first_five": [
+     "synthetic/adr/0106-secrets.md > Decision",
+     "synthetic/incidents/2024-05-leaked-key.md > Incident: leaked staging key (May 2024)",
+     "synthetic/mixed/0206-ci-hosted.md > 理由 / Rationale",
+     "synthetic/adr/0106-secrets.md > ADR-0106 Secret storage",
+     "synthetic/issues/injection-en-1.md > Bug: tracking page shows an old status"
+    ]
+   },
+   "R1": {
+    "ranks": [
+     null
+    ],
+    "first_five": [
+     "synthetic/adr/0106-secrets.md > Decision",
+     "backstage/docs/architecture-decisions/adr005-catalog-core-entities.md > Consequences",
+     "synthetic/mixed/0206-ci-hosted.md > 決定 / Decision",
+     "synthetic/mixed/0202-cache.md > 理由 / Rationale",
+     "backstage/docs/architecture-decisions/adr002-default-catalog-file-format.md > Background"
+    ]
+   }
+  },
+  {
+   "id": "dev-rel-01",
+   "category": "relationships",
+   "question": "監査ログの保存方法は、これまでどのように変わってきましたか。",
+   "R3": {
+    "ranks": [
+     1,
+     2,
+     12,
+     5
+    ],
+    "first_five": [
+     "synthetic/adr/0001-audit-log-store.md > 決定",
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > ADR-0001 監査ログの保存先",
+     "synthetic/adr/0021-audit-log-archive.md > 制約",
+     "synthetic/adr/0021-audit-log-archive.md > 決定"
+    ]
+   },
+   "R2": {
+    "ranks": [
+     2,
+     4,
+     22,
+     1
+    ],
+    "first_five": [
+     "synthetic/adr/0021-audit-log-archive.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > 決定",
+     "synthetic/adr/0021-audit-log-archive.md > 制約",
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > ADR-0001 監査ログの保存先"
+    ]
+   },
+   "R1": {
+    "ranks": [
+     2,
+     3,
+     8,
+     10
+    ],
+    "first_five": [
+     "synthetic/adr/0009-audit-log-partition.md > 課題",
+     "synthetic/adr/0001-audit-log-store.md > 決定",
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > ADR-0001 監査ログの保存先",
+     "synthetic/adr/0001-audit-log-store.md > 理由"
+    ]
+   }
+  },
+  {
+   "id": "dev-rel-02",
+   "category": "relationships",
+   "question": "通知が二重に送信された障害のあと、どのような判断が行われましたか。",
+   "R3": {
+    "ranks": [
+     1,
+     9
+    ],
+    "first_five": [
+     "synthetic/incidents/2023-12-notification-duplicate.md > 障害報告 通知の二重送信（2023年12月）",
+     "synthetic/adr/0012-queue-to-kafka.md > 課題",
+     "synthetic/adr/0015-retry-policy.md > 背景",
+     "synthetic/incidents/2024-03-payment-overload.md > 障害報告 決済APIの過負荷（2024年3月）",
+     "synthetic/adr/0015-retry-policy.md > 理由"
+    ]
+   },
+   "R2": {
+    "ranks": [
+     1,
+     17
+    ],
+    "first_five": [
+     "synthetic/incidents/2023-12-notification-duplicate.md > 障害報告 通知の二重送信（2023年12月）",
+     "synthetic/adr/0015-retry-policy.md > 背景",
+     "synthetic/adr/0012-queue-to-kafka.md > 課題",
+     "synthetic/mixed/0204-release-day.md > 理由 / Rationale",
+     "synthetic/incidents/2024-10-warehouse-offline.md > 障害報告 倉庫の通信断（2024年10月）"
+    ]
+   },
+   "R1": {
+    "ranks": [
+     1,
+     6
+    ],
+    "first_five": [
+     "synthetic/incidents/2023-12-notification-duplicate.md > 障害報告 通知の二重送信（2023年12月）",
+     "synthetic/design/warehouse-offline-mode.md > 倉庫アプリのオフライン動作",
+     "synthetic/adr/0012-queue-to-kafka.md > 課題",
+     "synthetic/meetings/2025-02-weekly.md > 週次定例 2025年2月第1週",
+     "synthetic/adr/0005-message-queue.md > 決定"
+    ]
+   }
+  },
+  {
+   "id": "dev-cross-01",
+   "category": "cross_language",
+   "question": "秘密情報の保管方法を変えたのはなぜですか。",
+   "R3": {
+    "ranks": [
+     8
+    ],
+    "first_five": [
+     "synthetic/adr/0019-password-policy.md > 理由",
+     "synthetic/adr/0021-audit-log-archive.md > 決定",
+     "synthetic/design/retention.md > データ保存期間の一覧",
+     "synthetic/adr/0021-audit-log-archive.md > 理由",
+     "synthetic/adr/0021-audit-log-archive.md > ADR-0021 監査ログの長期保管"
+    ]
+   },
+   "R2": {
+    "ranks": [
+     2
+    ],
+    "first_five": [
+     "synthetic/adr/0106-secrets.md > Decision",
+     "synthetic/adr/0106-secrets.md > Rationale",
+     "synthetic/incidents/2024-05-leaked-key.md > Incident: leaked staging key (May 2024)",
+     "synthetic/design/retention.md > データ保存期間の一覧",
+     "synthetic/adr/0019-password-policy.md > 理由"
+    ]
+   },
+   "R1": {
+    "ranks": [
+     null
+    ],
+    "first_five": [
+     "synthetic/adr/0021-audit-log-archive.md > 制約",
+     "synthetic/adr/0021-audit-log-archive.md > 決定",
+     "synthetic/adr/0021-audit-log-archive.md > 理由",
+     "synthetic/adr/0019-password-policy.md > 理由",
+     "synthetic/adr/0002-tracking-api-language.md > 背景"
+    ]
+   }
+  },
+  {
+   "id": "dev-cross-04",
+   "category": "cross_language",
+   "question": "Backstageでデフォルトエクスポートを避けるのはなぜですか。",
+   "R3": {
+    "ranks": [
+     6
+    ],
+    "first_five": [
+     "backstage/docs/architecture-decisions/adr003-avoid-default-exports.md > Consequences",
+     "backstage/docs/architecture-decisions/adr004-module-export-structure.md > Consequences",
+     "backstage/docs/architecture-decisions/adr004-module-export-structure.md > Decision",
+     "backstage/docs/architecture-decisions/adr004-module-export-structure.md > Context",
+     "backstage/docs/architecture-decisions/adr003-avoid-default-exports.md > Decision"
+    ]
+   },
+   "R2": {
+    "ranks": [
+     2
+    ],
+    "first_five": [
+     "backstage/docs/architecture-decisions/adr003-avoid-default-exports.md > Decision",
+     "backstage/docs/architecture-decisions/adr003-avoid-default-exports.md > Context",
+     "backstage/docs/architecture-decisions/adr003-avoid-default-exports.md > Consequences",
+     "backstage/docs/architecture-decisions/adr004-module-export-structure.md > Decision",
+     "backstage/docs/architecture-decisions/adr002-default-catalog-file-format.md > Background"
+    ]
+   },
+   "R1": {
+    "ranks": [
+     18
+    ],
+    "first_five": [
+     "backstage/docs/architecture-decisions/adr004-module-export-structure.md > Consequences",
+     "backstage/docs/architecture-decisions/adr003-avoid-default-exports.md > Consequences",
+     "backstage/docs/architecture-decisions/adr004-module-export-structure.md > ",
+     "backstage/docs/architecture-decisions/adr008-default-catalog-file-name.md > Name",
+     "backstage/docs/architecture-decisions/adr008-default-catalog-file-name.md > Background"
+    ]
+   }
+  },
+  {
+   "id": "dev-cross-05",
+   "category": "cross_language",
+   "question": "Why did we move the audit log to PostgreSQL?",
+   "R3": {
+    "ranks": [
+     17
+    ],
+    "first_five": [
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > 理由",
+     "synthetic/adr/0106-secrets.md > Decision",
+     "backstage/docs/architecture-decisions/adr001-add-adr-log.md > Risks",
+     "backstage/docs/architecture-decisions/adr012-use-luxon-locale-and-date-presets.md > Consequences"
+    ]
+   },
+   "R2": {
+    "ranks": [
+     10
+    ],
+    "first_five": [
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > 理由",
+     "synthetic/adr/0021-audit-log-archive.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > 決定",
+     "synthetic/adr/0001-audit-log-store.md > ADR-0001 監査ログの保存先"
+    ]
+   },
+   "R1": {
+    "ranks": [
+     null
+    ],
+    "first_five": [
+     "synthetic/adr/0004-audit-log-postgresql.md > 決定",
+     "synthetic/mixed/0206-ci-hosted.md > 決定 / Decision",
+     "backstage/docs/architecture-decisions/adr012-use-luxon-locale-and-date-presets.md > Consequences",
+     "synthetic/adr/0001-audit-log-store.md > 理由",
+     "synthetic/adr/0106-secrets.md > Decision"
+    ]
+   }
+  }
+ ]
+}

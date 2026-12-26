@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-26T09:30:06+00:00",
+ "stage": "R1",
+ "model": null,
+ "split": "dev",
+ "trials": 50,
+ "questions": 35,
+ "code_checksum": "6dff6c5c7d50",
+ "default": {
+  "k1": 1.2,
+  "b": 0.75,
+  "rrf_k": 60,
+  "depth": 50,
+  "max_expanded": 10
+ },
+ "default_score": 0.749,
+ "best": {
+  "k1": 2.3877894951621808,
+  "b": 0.9880720846903854,
+  "rrf_k": 108,
+  "depth": 71,
+  "max_expanded": 10
+ },
+ "best_score": 0.8062,
+ "gain": 0.0572,
+ "gain_ci95": [
+  -0.0004,
+  0.1432
+ ],
+ "keep_defaults": true
+}

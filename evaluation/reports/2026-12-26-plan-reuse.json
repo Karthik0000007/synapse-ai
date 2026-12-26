@@ -1,0 +1,7 @@
+{
+ "what": "BM25 search in a large organisation (9,120 passages) on a pooled connection, after 14 searches in a small one (223 passages). Milliseconds for each search; statement_timeout 30 s.",
+ "method": "One connection, development questions 1-3 (fresh), then 1-14 in the small organisation, then 8-10 in the large one.",
+ "before_fix": {"large_fresh_connection": [1242, 258, 245], "large_after_small": ["over 30000", 23323, "over 30000"]},
+ "after_fix": {"large_fresh_connection": [4175, 213, 215], "large_after_small": [780, 243, 169]},
+ "fix": "plan_cache_mode=force_custom_plan, jit=off, corpus statistics materialised"
+}

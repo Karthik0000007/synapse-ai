@@ -1,0 +1,31 @@
+{
+ "at": "2026-12-26T09:31:52+00:00",
+ "stage": "R3",
+ "model": "cl-nagoya/ruri-v3-130m",
+ "split": "dev",
+ "trials": 50,
+ "questions": 35,
+ "code_checksum": "6dff6c5c7d50",
+ "default": {
+  "k1": 1.2,
+  "b": 0.75,
+  "rrf_k": 60,
+  "depth": 50,
+  "max_expanded": 10
+ },
+ "default_score": 0.8429,
+ "best": {
+  "k1": 1.335174629725509,
+  "b": 0.09718496325815601,
+  "rrf_k": 43,
+  "depth": 79,
+  "max_expanded": 10
+ },
+ "best_score": 0.8718,
+ "gain": 0.0289,
+ "gain_ci95": [
+  -0.0,
+  0.0867
+ ],
+ "keep_defaults": true
+}

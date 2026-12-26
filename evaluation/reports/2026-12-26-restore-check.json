@@ -1,0 +1,1 @@
+{"what": "make backup, then make restore-check, on the development machine", "at": "2026-12-26T10:32:12+00:00", "dump_bytes": 241566, "documents": 76, "decisions": 42, "chunks": 228, "restore_seconds": 6, "rows_equal": true, "policies_equal": true}
