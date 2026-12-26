@@ -1,4 +1,6 @@
 # Versions are pinned exactly, so updates arrive as pull requests and run through CI.
+# Small updates are grouped to keep the number of pull requests low. The ignore rules hold back
+# version updates that cannot work yet or need a decision; security updates still arrive.
 version: 2
 updates:
   - package-ecosystem: uv
@@ -11,12 +13,33 @@ updates:
     schedule: { interval: monthly }
     groups:
       minor: { update-types: [minor, patch] }
+    ignore:
+      # The lint rules of eslint-config-next do not install with TypeScript 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # smarthr-ui accepts react-intl up to 10.
+      - dependency-name: react-intl
+        update-types: ["version-update:semver-major"]
+      # Follows the Node.js version in infra/docker/web.Dockerfile.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /infra/docker
     schedule: { interval: monthly }
+    ignore:
+      # Move to the next Node.js only when it has long-term support, together with ci.yml.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+      # The backend requires Python 3.12 (backend/pyproject.toml).
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: monthly }
+    groups:
+      images: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
