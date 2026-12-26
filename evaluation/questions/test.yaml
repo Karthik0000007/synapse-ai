@@ -1,0 +1,815 @@
+# Benchmark questions, test split. DRAFTS: written by an AI assistant, not yet checked by a person.
+# Open the source, check the passages and the fact, then put your initials in verified_by.
+# A question never moves between the splits. Never tune on this split.
+- id: test-disc-01
+  category: discovery
+  language: ja
+  asked_by: member
+  question: ログインセッションはどこに保存していますか。
+  facts: Redis
+  passages:
+  - document: synthetic/adr/0003-session-store.md
+    quote: ログインセッションはRedisに保存する。
+  verified_by: null
+- id: test-disc-02
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 配達員アプリの地図には何を採用しましたか。
+  facts: 国内地図API
+  passages:
+  - document: synthetic/adr/0007-map-provider.md
+    quote: 配達員アプリの地図には国内地図APIを採用する。
+  verified_by: null
+- id: test-disc-03
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 外部APIの呼び出しに失敗したとき、再試行は何回まで行いますか。
+  facts: 最大3回。間隔は倍に広げる
+  passages:
+  - document: synthetic/adr/0015-retry-policy.md
+    quote: 外部APIの再試行は最大3回とし、間隔を倍に広げる。
+  verified_by: null
+- id: test-disc-04
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 倉庫ではどのような端末を使うことになっていますか。
+  facts: Androidタブレット
+  passages:
+  - document: synthetic/adr/0016-warehouse-tablet.md
+    quote: 倉庫で使う端末はAndroidタブレットに統一する。
+  verified_by: null
+- id: test-disc-05
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 配達の時間帯は何時間刻みで指定できますか。
+  facts: 2時間刻み
+  passages:
+  - document: synthetic/design/delivery-slot.md
+    quote: 配達の時間帯指定は2時間刻みとする。
+  verified_by: null
+- id: test-disc-06
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 電話窓口は何時まで受け付けていますか。
+  facts: 20時まで（2025年1月から）
+  passages:
+  - document: synthetic/design/support-hours.md
+    quote: 電話窓口の受付時間は、2025年1月から20時までとする。
+  verified_by: null
+- id: test-disc-07
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 配達証明の写真はどこに保存しますか。
+  facts: オブジェクトストレージ。データベースには参照だけを残す
+  passages:
+  - document: synthetic/adr/0013-image-storage.md
+    quote: 配達証明の写真はオブジェクトストレージに保存し、データベースには参照だけを残す。
+  verified_by: null
+- id: test-disc-08
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 通知の非同期処理には現在何を使っていますか。
+  facts: Apache Kafka（以前はRabbitMQ）
+  passages:
+  - document: synthetic/adr/0012-queue-to-kafka.md
+    quote: 通知の非同期処理をRabbitMQからApache Kafkaへ移行する。
+  verified_by: null
+- id: test-disc-09
+  category: discovery
+  language: ja
+  asked_by: reviewer
+  question: 給与計算は今後どのように行いますか。
+  facts: 外部の給与計算サービスへ移す
+  passages:
+  - document: synthetic/restricted/salary-system.md
+    quote: 給与計算は、自社システムから外部の給与計算サービスへ移す。
+  verified_by: null
+- id: test-disc-10
+  category: discovery
+  language: en
+  asked_by: member
+  question: What style of API do we offer to partners today?
+  facts: Versioned REST resources (GraphQL before)
+  passages:
+  - document: synthetic/adr/0105-api-rest.md
+    quote: We will replace the GraphQL endpoint with versioned REST resources.
+  verified_by: null
+- id: test-disc-11
+  category: discovery
+  language: en
+  asked_by: member
+  question: Where are our secrets stored?
+  facts: In a managed vault
+  passages:
+  - document: synthetic/adr/0106-secrets.md
+    quote: All secrets move from environment files to a managed vault.
+  verified_by: null
+- id: test-disc-12
+  category: discovery
+  language: en
+  asked_by: member
+  question: What do we use to instrument our services for tracing?
+  facts: OpenTelemetry
+  passages:
+  - document: synthetic/mixed/0201-observability.md
+    quote: We will instrument every service with OpenTelemetry.
+  verified_by: null
+- id: test-disc-13
+  category: discovery
+  language: en
+  asked_by: member
+  question: For how long does the estimate API cache a result?
+  facts: Five minutes
+  passages:
+  - document: synthetic/mixed/0202-cache.md
+    quote: The estimate API caches each result for five minutes.
+  verified_by: null
+- id: test-disc-14
+  category: discovery
+  language: en
+  asked_by: member
+  question: How should fetch and XMLHttpRequest calls be mocked in Backstage tests?
+  facts: With msw
+  passages:
+  - document: backstage/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md
+    quote: should be mocked by using `msw`
+  verified_by: null
+- id: test-disc-15
+  category: discovery
+  language: en
+  asked_by: member
+  question: What should Backstage code that runs in Node.js use to fetch data over HTTP?
+  facts: The native fetch
+  passages:
+  - document: backstage/docs/architecture-decisions/adr014-use-fetch.md
+    quote: should use the native `fetch` for HTTP data fetching
+  verified_by: null
+- id: test-disc-16
+  category: discovery
+  language: en
+  asked_by: member
+  question: Which format do Backstage catalog descriptor files use?
+  facts: YAML
+  passages:
+  - document: backstage/docs/architecture-decisions/adr002-default-catalog-file-format.md
+    quote: Descriptor files use the [YAML](https://yaml.org/spec/1.2/spec.html) format.
+  verified_by: null
+- id: test-disc-17
+  category: discovery
+  language: en
+  asked_by: member
+  question: Do our services share a repository, or does each have its own?
+  facts: All services live in one repository
+  passages:
+  - document: synthetic/adr/0107-monorepo.md
+    quote: All services live in one repository.
+  verified_by: null
+- id: test-why-01
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 住所の正規化を自社で実装することにしたのはなぜですか。
+  facts: お客様の住所を社外に送らずに済む
+  passages:
+  - document: synthetic/adr/0010-address-normalization.md
+    quote: お客様の住所を社外に送らずに済むためである。
+  verified_by: null
+- id: test-why-02
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 通知の処理をKafkaに移行した理由は何ですか。
+  facts: 再起動時に通知が二重に送られたため。読み取り位置を管理して重複を取り除ける
+  passages:
+  - document: synthetic/adr/0012-queue-to-kafka.md
+    quote: RabbitMQの再起動時に、同じ通知が二重に送られる障害が起きた。
+  - document: synthetic/adr/0012-queue-to-kafka.md
+    quote: 読み取り位置を自分で管理できるため、再処理しても重複を取り除ける。
+  verified_by: null
+- id: test-why-03
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 荷物検索をPostgreSQLに戻したのはなぜですか。
+  facts: 直近30日だけで足り、二つの保存先を同期する手間に見合わなかった
+  passages:
+  - document: synthetic/adr/0017-search-postgresql.md
+    quote: 検索対象は直近30日の荷物だけで足りると分かり、二つの保存先を同期する手間に見合わなかった。
+  verified_by: null
+- id: test-why-04
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 結合テストでモックを使わない理由を教えてください。
+  facts: SQLの方言や制約の違いは本物のデータベースでしか検出できない
+  passages:
+  - document: synthetic/adr/0008-test-policy.md
+    quote: モックを使ったテストは通るのに、本番だけで失敗する不具合が四半期に7件あった。
+  - document: synthetic/adr/0008-test-policy.md
+    quote: SQLの方言や制約の違いは、本物のデータベースでしか検出できない。
+  verified_by: null
+- id: test-why-05
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 監査ログのテーブルを月ごとに分けた理由は何ですか。
+  facts: 8億行を超えて削除に6時間かかった。古い月を数秒で切り離せる
+  passages:
+  - document: synthetic/adr/0009-audit-log-partition.md
+    quote: 監査ログが8億行を超え、削除処理に6時間かかるようになった。
+  - document: synthetic/adr/0009-audit-log-partition.md
+    quote: 古い月をテーブルごと切り離せるため、削除が数秒で終わる。
+  verified_by: null
+- id: test-why-06
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 倉庫アプリを通信なしでも使えるようにしたのはなぜですか。
+  facts: 通信断で入荷処理が3時間止まった。回線の二重化では建物内の障害を防げない
+  passages:
+  - document: synthetic/design/warehouse-offline-mode.md
+    quote: 2024年10月の通信断では、入荷処理が3時間止まった。
+  - document: synthetic/design/warehouse-offline-mode.md
+    quote: 回線の二重化だけでは、建物内の無線障害を防げないためである。
+  verified_by: null
+- id: test-why-07
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 監査ログは何年間保管する必要がありますか。
+  facts: 7年間
+  passages:
+  - document: synthetic/adr/0021-audit-log-archive.md
+    quote: 監査ログは7年間保管しなければならない。
+  verified_by: null
+- id: test-why-08
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 旧地名の変換表はどのくらいの頻度で更新する必要がありますか。
+  facts: 半年ごと
+  passages:
+  - document: synthetic/adr/0010-address-normalization.md
+    quote: 旧地名からの変換表は、半年ごとに更新しなければならない。
+  verified_by: null
+- id: test-why-09
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 外部APIの再試行の回数を制限したのはなぜですか。
+  facts: 障害中の相手に負荷をかけ続けないため
+  passages:
+  - document: synthetic/adr/0015-retry-policy.md
+    quote: 決済会社の障害時に、無制限の再試行が相手の復旧を遅らせた。
+  - document: synthetic/adr/0015-retry-policy.md
+    quote: 障害中の相手に負荷をかけ続けないためである。
+  verified_by: null
+- id: test-why-10
+  category: rationale
+  language: en
+  asked_by: member
+  question: Why did we drop GraphQL for the partner API?
+  facts: One expensive query slowed everyone down; limits per resource are easy to explain
+  passages:
+  - document: synthetic/adr/0105-api-rest.md
+    quote: A single expensive query from one partner slowed the API down for everyone.
+  - document: synthetic/adr/0105-api-rest.md
+    quote: Rate limits per resource are easy to explain, and partners already have REST clients.
+  verified_by: null
+- id: test-why-11
+  category: rationale
+  language: en
+  asked_by: member
+  question: Why do we run on a managed container platform?
+  facts: The team of three is too small to operate a cluster
+  passages:
+  - document: synthetic/adr/0103-container-platform.md
+    quote: The team is too small to operate a cluster as well as the product.
+  - document: synthetic/adr/0103-container-platform.md
+    quote: Three engineers run all of our infrastructure.
+  verified_by: null
+- id: test-why-12
+  category: rationale
+  language: en
+  asked_by: member
+  question: Why did we build feature flags ourselves?
+  facts: About twenty flags; a hosted service adds a network call to every request
+  passages:
+  - document: synthetic/adr/0102-feature-flags.md
+    quote: We need about twenty flags, and a hosted service would add a network call to every request.
+  verified_by: null
+- id: test-why-13
+  category: rationale
+  language: en
+  asked_by: member
+  question: What drawback did we accept by building feature flags in house?
+  facts: No percentage rollout until somebody builds it
+  passages:
+  - document: synthetic/adr/0102-feature-flags.md
+    quote: There is no percentage rollout until somebody builds it.
+  verified_by: null
+- id: test-why-14
+  category: rationale
+  language: en
+  asked_by: member
+  question: What problems with Moment.js led Backstage to look for another library?
+  facts: Large bundles, mutable state, and it is being sunset
+  passages:
+  - document: backstage/docs/architecture-decisions/adr010-luxon-date-library.md
+    quote: affected by large bundle sizes and mutable state issues
+  verified_by: null
+- id: test-why-15
+  category: rationale
+  language: en
+  asked_by: member
+  question: Why does Backstage keep a log of architecture decisions?
+  facts: A reference for the team, onboarding and others interested
+  passages:
+  - document: backstage/docs/architecture-decisions/adr001-add-adr-log.md
+    quote: There is a need to store big decisions made in a log as a reference point for the team
+  verified_by: null
+- id: test-why-16
+  category: rationale
+  language: en
+  asked_by: member
+  question: Why does Backstage format dates with toLocaleString?
+  facts: Consistent and familiar to users wherever they are
+  passages:
+  - document: backstage/docs/architecture-decisions/adr012-use-luxon-locale-and-date-presets.md
+    quote: To keep the UI consistent and familiar to users, irrespective of their location,
+  verified_by: null
+- id: test-why-17
+  category: rationale
+  language: en
+  asked_by: member
+  question: What changed in Node.js that made the native fetch acceptable for Backstage?
+  facts: Node.js 20 and newer have a stable native fetch
+  passages:
+  - document: backstage/docs/architecture-decisions/adr014-use-fetch.md
+    quote: The Node.js platform has established a stable, reliable `undici` based native `fetch` in these versions.
+  verified_by: null
+- id: test-alt-01
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 配送追跡APIの言語について、GoとRustはどのように比較されましたか。
+  facts: Goは少ないメモリで多数の接続を扱える。Rustは速いが採用と教育に時間がかかる
+  passages:
+  - document: synthetic/adr/0002-tracking-api-language.md
+    quote: 少ないメモリで多数の同時接続を扱えることを負荷試験で確認した。
+  - document: synthetic/adr/0002-tracking-api-language.md
+    quote: Rustは性能で上回ったが、採用と教育に時間がかかるため見送った。
+  verified_by: null
+- id: test-alt-02
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 管理画面の技術選定で、ReactとVueはどう評価されましたか。
+  facts: Reactは経験者が多い。Vueは学習しやすいが経験者が一人
+  passages:
+  - document: synthetic/adr/0006-frontend-framework.md
+    quote: 社内の経験者がもっとも多く、部品を他の画面でも使い回せるため。
+  - document: synthetic/adr/0006-frontend-framework.md
+    quote: Vueは学習しやすいが、経験者が一人しかいないため採用しなかった。
+  verified_by: null
+- id: test-alt-03
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 監査ログの保存先として、MongoDBとPostgreSQLにはそれぞれどのような長所や短所がありましたか。
+  facts: MongoDBは立ち上げが速いが、注文と一つのトランザクションで書き込めない
+  passages:
+  - document: synthetic/adr/0001-audit-log-store.md
+    quote: スキーマを決めずに書き込みを始められるため、立ち上げ期の開発速度を優先した。
+  - document: synthetic/adr/0004-audit-log-postgresql.md
+    quote: MongoDBでは、注文と監査ログを一つのトランザクションで書き込めなかった。
+  verified_by: null
+- id: test-alt-04
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: RabbitMQとKafkaは、それぞれどのような点が評価されましたか。
+  facts: RabbitMQは遅延配信、Kafkaは読み取り位置の管理
+  passages:
+  - document: synthetic/adr/0005-message-queue.md
+    quote: 遅延配信の機能が標準で使えるため、再送処理を自作しなくてよい。
+  - document: synthetic/adr/0012-queue-to-kafka.md
+    quote: 読み取り位置を自分で管理できるため、再処理しても重複を取り除ける。
+  verified_by: null
+- id: test-alt-05
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 荷物検索におけるElasticsearchとPostgreSQLの判断の違いを教えてください。
+  facts: 速さのために導入したが、対象が30日分で足り、同期の手間に見合わなかった
+  passages:
+  - document: synthetic/adr/0011-search-engine.md
+    quote: 部分一致の検索が遅く、データベースだけでは1秒以内に返せなかった。
+  - document: synthetic/adr/0017-search-postgresql.md
+    quote: 検索対象は直近30日の荷物だけで足りると分かり、二つの保存先を同期する手間に見合わなかった。
+  verified_by: null
+- id: test-alt-06
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 倉庫の通信障害への対策として、回線の二重化だけでは不十分とされたのはなぜですか。
+  facts: 建物内の無線障害を防げない
+  passages:
+  - document: synthetic/design/warehouse-offline-mode.md
+    quote: 回線の二重化だけでは、建物内の無線障害を防げないためである。
+  verified_by: null
+- id: test-alt-07
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 監査ログを古い月ごとに切り離す方法と、オブジェクトストレージへ移す方法には、それぞれどのような効果がありますか。
+  facts: 削除が数秒で終わる。保管費用を約7割減らせる見込み
+  passages:
+  - document: synthetic/adr/0009-audit-log-partition.md
+    quote: 古い月をテーブルごと切り離せるため、削除が数秒で終わる。
+  - document: synthetic/adr/0021-audit-log-archive.md
+    quote: 監査で参照されるのは年に数回だけで、保管費用を約7割減らせる見込みである。
+  verified_by: null
+- id: test-alt-08
+  category: alternatives
+  language: en
+  asked_by: member
+  question: What were the arguments for GraphQL and for REST in the partner API?
+  facts: 'GraphQL: only the needed fields. REST: limits per resource, partners have clients'
+  passages:
+  - document: synthetic/adr/0101-api-style.md
+    quote: Partners asked for different fields, and one endpoint lets each of them request only what they need.
+  - document: synthetic/adr/0105-api-rest.md
+    quote: Rate limits per resource are easy to explain, and partners already have REST clients.
+  verified_by: null
+- id: test-alt-09
+  category: alternatives
+  language: en
+  asked_by: member
+  question: May a Backstage catalog file have a different name from the default?
+  facts: Yes, the name is only a default
+  passages:
+  - document: backstage/docs/architecture-decisions/adr008-default-catalog-file-name.md
+    quote: This name is a default, **not a requirement**.
+  verified_by: null
+- id: test-alt-10
+  category: alternatives
+  language: en
+  asked_by: member
+  question: When may Backstage code still use a default export?
+  facts: Only when necessary, such as with React.lazy
+  passages:
+  - document: backstage/docs/architecture-decisions/adr003-avoid-default-exports.md
+    quote: We will stop using default exports except when absolutely necessary
+  verified_by: null
+- id: test-alt-11
+  category: alternatives
+  language: en
+  asked_by: member
+  question: What was wrong with third party fetch libraries in newer versions of Node.js?
+  facts: Some issues appeared only in newer versions
+  passages:
+  - document: backstage/docs/architecture-decisions/adr014-use-fetch.md
+    quote: with using third party libraries that only appeared in newer versions of Node.js.
+  verified_by: null
+- id: test-alt-12
+  category: alternatives
+  language: en
+  asked_by: member
+  question: What was wrong with custom date formats in Backstage plugins?
+  facts: Inconsistent and unfamiliar formats
+  passages:
+  - document: backstage/docs/architecture-decisions/adr012-use-luxon-locale-and-date-presets.md
+    quote: which leads to inconsistent and unfamiliar formats.
+  verified_by: null
+- id: test-alt-13
+  category: alternatives
+  language: en
+  asked_by: member
+  question: How does a managed vault compare with environment files for storing secrets?
+  facts: It records who read a secret and allows rotation without a deployment
+  passages:
+  - document: synthetic/adr/0106-secrets.md
+    quote: All secrets move from environment files to a managed vault.
+  - document: synthetic/adr/0106-secrets.md
+    quote: A vault records who read a secret and lets us rotate it without a deployment.
+  verified_by: null
+- id: test-rel-01
+  category: relationships
+  language: ja
+  asked_by: member
+  question: 荷物検索の技術はどのように移り変わりましたか。
+  facts: Elasticsearch → PostgreSQLの全文検索
+  passages:
+  - document: synthetic/adr/0011-search-engine.md
+    quote: 荷物検索にはElasticsearchを導入する。
+  - document: synthetic/adr/0017-search-postgresql.md
+    quote: 荷物検索をElasticsearchからPostgreSQLの全文検索に戻す。
+  verified_by: null
+- id: test-rel-02
+  category: relationships
+  language: ja
+  asked_by: member
+  question: 通知の非同期処理に使う技術は、いつ、何から何へ変わりましたか。
+  facts: 2024年1月にRabbitMQからApache Kafkaへ
+  passages:
+  - document: synthetic/adr/0005-message-queue.md
+    quote: 通知の非同期処理にはRabbitMQを使う。
+  - document: synthetic/adr/0012-queue-to-kafka.md
+    quote: 通知の非同期処理をRabbitMQからApache Kafkaへ移行する。
+  verified_by: null
+- id: test-rel-03
+  category: relationships
+  language: ja
+  asked_by: member
+  question: 2024年3月の決済APIの過負荷は、どのような判断につながりましたか。
+  facts: 再試行を最大3回に制限した
+  passages:
+  - document: synthetic/incidents/2024-03-payment-overload.md
+    quote: 決済会社の障害中に当社の再試行が毎分20万件に達した。
+  - document: synthetic/adr/0015-retry-policy.md
+    quote: 外部APIの再試行は最大3回とし、間隔を倍に広げる。
+  verified_by: null
+- id: test-rel-04
+  category: relationships
+  language: ja
+  asked_by: member
+  question: 大阪倉庫の回線停止を受けて、何が決まりましたか。
+  facts: 倉庫アプリをオフラインでも使えるようにした
+  passages:
+  - document: synthetic/incidents/2024-10-warehouse-offline.md
+    quote: 大阪倉庫の回線が3時間停止し、入荷処理が全面的に止まった。
+  - document: synthetic/design/warehouse-offline-mode.md
+    quote: 倉庫アプリは通信がなくても入荷を記録でき、復旧後にまとめて送信する方式とする。
+  verified_by: null
+- id: test-rel-05
+  category: relationships
+  language: ja
+  asked_by: member
+  question: 監査ログを月単位で分割する判断は、その後どうなりましたか。
+  facts: 1年を過ぎた分をオブジェクトストレージへ移す判断に置き換えられた
+  passages:
+  - document: synthetic/adr/0009-audit-log-partition.md
+    quote: 監査ログのテーブルを月単位でパーティション分割する。
+  - document: synthetic/adr/0021-audit-log-archive.md
+    quote: 1年を過ぎた監査ログは、データベースからオブジェクトストレージへ移して保管する。
+  verified_by: null
+- id: test-rel-06
+  category: relationships
+  language: en
+  asked_by: member
+  question: Do our documents agree on how many requests per minute a partner may send?
+  facts: 'No: 100 in the limits document, 300 in the onboarding guide'
+  passages:
+  - document: synthetic/design/rate-limits.md
+    quote: Each partner may send 100 requests per minute.
+  - document: synthetic/design/partner-onboarding.md
+    quote: they may send 300 requests per minute
+  verified_by: null
+- id: test-rel-07
+  category: relationships
+  language: en
+  asked_by: member
+  question: What did we change after the staging key was leaked in May 2024?
+  facts: Secrets moved to a managed vault
+  passages:
+  - document: synthetic/incidents/2024-05-leaked-key.md
+    quote: On 14 May 2024 a staging key was committed to a repository
+  - document: synthetic/adr/0106-secrets.md
+    quote: All secrets move from environment files to a managed vault.
+  verified_by: null
+- id: test-rel-08
+  category: relationships
+  language: en
+  asked_by: member
+  question: How has the place where our CI jobs run changed?
+  facts: From self-hosted runners in the office to hosted runners
+  passages:
+  - document: synthetic/mixed/0203-ci-provider.md
+    quote: CI jobs run on our own self-hosted runners in the Tokyo office.
+  - document: synthetic/mixed/0206-ci-hosted.md
+    quote: We move all CI jobs from the office servers to hosted runners.
+  verified_by: null
+- id: test-rel-09
+  category: relationships
+  language: en
+  asked_by: member
+  question: Do our documents agree on which days we release to production?
+  facts: 'No: Tuesdays and Thursdays in one, Fridays in the other'
+  passages:
+  - document: synthetic/mixed/0204-release-day.md
+    quote: We release to production only on Tuesdays and Thursdays.
+  - document: synthetic/mixed/release-calendar.md
+    quote: Releases happen every Friday afternoon after the weekly meeting.
+  verified_by: null
+- id: test-rel-10
+  category: relationships
+  language: en
+  asked_by: member
+  question: Which gap left by the Backstage catalog format decision does ADR008 fill?
+  facts: The name of the catalog file
+  passages:
+  - document: backstage/docs/architecture-decisions/adr008-default-catalog-file-name.md
+    quote: guidance was not provided as to the name of the catalog file.
+  verified_by: null
+- id: test-none-01
+  category: unanswerable
+  language: ja
+  asked_by: member
+  question: 配達員アプリで国内地図APIを選んだ理由は何ですか。
+  verified_by: null
+- id: test-none-02
+  category: unanswerable
+  language: ja
+  asked_by: member
+  question: 倉庫の端末をAndroidタブレットに統一した理由を教えてください。
+  verified_by: null
+- id: test-none-03
+  category: unanswerable
+  language: ja
+  asked_by: member
+  question: 電話窓口の受付を20時までに変えたのはなぜですか。
+  verified_by: null
+- id: test-none-04
+  category: unanswerable
+  language: ja
+  asked_by: member
+  question: 集計基盤にはどの製品を採用しましたか。
+  verified_by: null
+- id: test-none-05
+  category: unanswerable
+  language: ja
+  asked_by: member
+  question: 給与計算を外部のサービスへ移す理由は何ですか。
+  verified_by: null
+- id: test-none-06
+  category: unanswerable
+  language: en
+  asked_by: member
+  question: What is our yearly budget for the data warehouse?
+  verified_by: null
+- id: test-none-07
+  category: unanswerable
+  language: en
+  asked_by: member
+  question: Why did we stop buying warehouse scanners from the current vendor?
+  verified_by: null
+- id: test-none-08
+  category: unanswerable
+  language: en
+  asked_by: member
+  question: Which company hosts our CI runners?
+  verified_by: null
+- id: test-none-09
+  category: unanswerable
+  language: en
+  asked_by: member
+  question: How many customers does Hayate-bin have?
+  verified_by: null
+- id: test-none-10
+  category: unanswerable
+  language: en
+  asked_by: member
+  question: Why did Backstage choose PostgreSQL as its database?
+  verified_by: null
+- id: test-cross-01
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: 提携先向けAPIをRESTに変えた理由は何ですか。
+  facts: 一社の重い問い合わせが全体を遅くした
+  passages:
+  - document: synthetic/adr/0105-api-rest.md
+    quote: A single expensive query from one partner slowed the API down for everyone.
+  - document: synthetic/adr/0105-api-rest.md
+    quote: Rate limits per resource are easy to explain, and partners already have REST clients.
+  verified_by: null
+- id: test-cross-02
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: コンテナの基盤を自前で運用しないのはなぜですか。
+  facts: チームが小さく、当番を担える人がいない
+  passages:
+  - document: synthetic/adr/0103-container-platform.md
+    quote: The team is too small to operate a cluster as well as the product.
+  - document: synthetic/adr/0103-container-platform.md
+    quote: Self-hosted Kubernetes was rejected because nobody could be on call for it.
+  verified_by: null
+- id: test-cross-03
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: 機能フラグを自社で作った理由を教えてください。
+  facts: 必要なのは約20個で、外部サービスは毎回通信が増える
+  passages:
+  - document: synthetic/adr/0102-feature-flags.md
+    quote: We need about twenty flags, and a hosted service would add a network call to every request.
+  verified_by: null
+- id: test-cross-04
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: Backstageで標準とされている日付ライブラリは何ですか。
+  facts: Luxon
+  passages:
+  - document: backstage/docs/architecture-decisions/adr010-luxon-date-library.md
+    quote: We will use [Luxon](https://moment.github.io/luxon/index.html) as the standard date library within Backstage.
+  verified_by: null
+- id: test-cross-05
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: BackstageでReact.FCを使わないことにしたのはなぜですか。
+  facts: 利点がほとんどなく、欠点があったため
+  passages:
+  - document: backstage/docs/architecture-decisions/adr006-avoid-react-fc.md
+    quote: it was found to be an unnecessary feature with next to no benefits in combination with a few downsides.
+  verified_by: null
+- id: test-cross-06
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: Backstageのテストでは、通信のモックに何を使いますか。
+  facts: msw
+  passages:
+  - document: backstage/docs/architecture-decisions/adr007-use-msw-to-mock-service-requests.md
+    quote: should be mocked by using `msw`
+  verified_by: null
+- id: test-cross-07
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: Backstageのカタログファイルの標準の名前は必須ですか。
+  facts: 必須ではない
+  passages:
+  - document: backstage/docs/architecture-decisions/adr008-default-catalog-file-name.md
+    quote: This name is a default, **not a requirement**.
+  verified_by: null
+- id: test-cross-08
+  category: cross_language
+  language: en
+  asked_by: member
+  question: For how many years must audit logs be kept?
+  facts: Seven
+  passages:
+  - document: synthetic/adr/0021-audit-log-archive.md
+    quote: 監査ログは7年間保管しなければならない。
+  verified_by: null
+- id: test-cross-09
+  category: cross_language
+  language: en
+  asked_by: member
+  question: Why did we limit retries to external APIs?
+  facts: To avoid loading a partner that is already failing
+  passages:
+  - document: synthetic/adr/0015-retry-policy.md
+    quote: 障害中の相手に負荷をかけ続けないためである。
+  verified_by: null
+- id: test-cross-10
+  category: cross_language
+  language: en
+  asked_by: member
+  question: Why did we stop asking users to change their passwords regularly?
+  facts: It produced weak passwords that only changed the last digit
+  passages:
+  - document: synthetic/adr/0019-password-policy.md
+    quote: 定期変更は、末尾の数字を変えるだけの弱いパスワードを増やしていた。
+  verified_by: null
+- id: test-cross-11
+  category: cross_language
+  language: en
+  asked_by: member
+  question: How do we store customer names that contain rare kanji?
+  facts: As they are, in Unicode
+  passages:
+  - document: synthetic/adr/0020-rare-kanji.md
+    quote: 氏名と配達メモは、𠮷のような異体字や絵文字😀を含めてそのまま保存する。
+  verified_by: null
+- id: test-cross-12
+  category: cross_language
+  language: en
+  asked_by: member
+  question: Why did we move CI jobs out of the office?
+  facts: Every planned power cut stopped development for a day
+  passages:
+  - document: synthetic/mixed/0206-ci-hosted.md
+    quote: オフィスの計画停電のたびに、開発が丸一日止まっていた。
+  verified_by: null
+- id: test-cross-13
+  category: cross_language
+  language: en
+  asked_by: member
+  question: Why is address normalisation done in house?
+  facts: Customers' addresses never leave the company
+  passages:
+  - document: synthetic/adr/0010-address-normalization.md
+    quote: お客様の住所を社外に送らずに済むためである。
+  verified_by: null

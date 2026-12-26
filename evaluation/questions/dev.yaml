@@ -1,0 +1,401 @@
+# Benchmark questions, dev split. DRAFTS: written by an AI assistant, not yet checked by a person.
+# Open the source, check the passages and the fact, then put your initials in verified_by.
+# A question never moves between the splits. Tune only on this split.
+- id: dev-disc-01
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 配送追跡APIはどの言語で実装することになりましたか。
+  facts: Go
+  passages:
+  - document: synthetic/adr/0002-tracking-api-language.md
+    quote: 配送追跡APIはGoで実装する。
+  verified_by: null
+- id: dev-disc-02
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 管理画面のフレームワークには何を選びましたか。
+  facts: React
+  passages:
+  - document: synthetic/adr/0006-frontend-framework.md
+    quote: 管理画面はReactで作り直す。
+  verified_by: null
+- id: dev-disc-03
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 荷物検索は現在どの技術で動かしていますか。
+  facts: PostgreSQLの全文検索（以前はElasticsearch）
+  passages:
+  - document: synthetic/adr/0017-search-postgresql.md
+    quote: 荷物検索をElasticsearchからPostgreSQLの全文検索に戻す。
+  verified_by: null
+- id: dev-disc-04
+  category: discovery
+  language: ja
+  asked_by: member
+  question: 日時の保存と表示は、どのタイムゾーンで行いますか。
+  facts: UTCで保存し、JSTで表示する
+  passages:
+  - document: synthetic/adr/0014-timezone.md
+    quote: 日時はすべてUTCで保存し、画面ではJSTに変換して表示する。
+  verified_by: null
+- id: dev-disc-05
+  category: discovery
+  language: en
+  asked_by: member
+  question: Where do we keep our feature flags?
+  facts: In our own database table
+  passages:
+  - document: synthetic/adr/0102-feature-flags.md
+    quote: We keep feature flags in our own database table instead of buying a hosted flag service.
+  verified_by: null
+- id: dev-disc-06
+  category: discovery
+  language: en
+  asked_by: member
+  question: How many approvals does a change need before it can be merged?
+  facts: One
+  passages:
+  - document: synthetic/adr/0104-code-review.md
+    quote: Every change needs one approving review before it is merged.
+  verified_by: null
+- id: dev-disc-07
+  category: discovery
+  language: en
+  asked_by: member
+  question: What should the Backstage catalog file be called?
+  facts: catalog-info.yaml
+  passages:
+  - document: backstage/docs/architecture-decisions/adr008-default-catalog-file-name.md
+    quote: The catalog file should be named
+  verified_by: null
+- id: dev-disc-08
+  category: discovery
+  language: en
+  asked_by: member
+  question: Which date library is the standard within Backstage?
+  facts: Luxon
+  passages:
+  - document: backstage/docs/architecture-decisions/adr010-luxon-date-library.md
+    quote: We will use [Luxon](https://moment.github.io/luxon/index.html) as the standard date library within Backstage.
+  verified_by: null
+- id: dev-why-01
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 配送追跡APIの実装にGoを選んだ理由は何ですか。
+  facts: 少ないメモリで多数の同時接続を扱えることを負荷試験で確認した
+  passages:
+  - document: synthetic/adr/0002-tracking-api-language.md
+    quote: 少ないメモリで多数の同時接続を扱えることを負荷試験で確認した。
+  verified_by: null
+- id: dev-why-02
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 監査ログの保存先をPostgreSQLに移した理由を教えてください。
+  facts: 注文と同じトランザクションで記録でき、記録漏れを防げる
+  passages:
+  - document: synthetic/adr/0004-audit-log-postgresql.md
+    quote: 注文テーブルと同じトランザクションで記録でき、記録漏れを防げるためである。
+  - document: synthetic/adr/0004-audit-log-postgresql.md
+    quote: MongoDBでは、注文と監査ログを一つのトランザクションで書き込めなかった。
+  verified_by: null
+- id: dev-why-03
+  category: rationale
+  language: ja
+  asked_by: member
+  question: 配達証明の写真をデータベースに保存しないのはなぜですか。
+  facts: バックアップが夜間に終わらなくなるため
+  passages:
+  - document: synthetic/adr/0013-image-storage.md
+    quote: 写真をデータベースに置くと、バックアップが夜間に終わらなくなるためである。
+  verified_by: null
+- id: dev-why-04
+  category: rationale
+  language: ja
+  asked_by: member
+  question: パスワードの定期変更をやめたのはなぜですか。
+  facts: 末尾の数字を変えるだけの弱いパスワードが増えていた
+  passages:
+  - document: synthetic/adr/0019-password-policy.md
+    quote: 定期変更は、末尾の数字を変えるだけの弱いパスワードを増やしていた。
+  verified_by: null
+- id: dev-why-05
+  category: rationale
+  language: en
+  asked_by: member
+  question: Why did we move secrets out of environment files?
+  facts: A vault records who read a secret and allows rotation without a deployment
+  passages:
+  - document: synthetic/adr/0106-secrets.md
+    quote: A vault records who read a secret and lets us rotate it without a deployment.
+  verified_by: null
+- id: dev-why-06
+  category: rationale
+  language: en
+  asked_by: member
+  question: Why do we keep all services in one repository?
+  facts: Two thirds of changes touch more than one service
+  passages:
+  - document: synthetic/adr/0107-monorepo.md
+    quote: Two thirds of our changes touch more than one service, and separate repositories needed coordinated releases.
+  verified_by: null
+- id: dev-why-07
+  category: rationale
+  language: en
+  asked_by: member
+  question: Why does Backstage avoid default exports?
+  facts: They add indirection and defeat refactoring tools, among other reasons
+  passages:
+  - document: backstage/docs/architecture-decisions/adr003-avoid-default-exports.md
+    quote: They add indirection by encouraging a developer to create local names for modules
+  - document: backstage/docs/architecture-decisions/adr003-avoid-default-exports.md
+    quote: They thwart tools, such as IDEs, that can automatically rename and refactor code.
+  verified_by: null
+- id: dev-why-08
+  category: rationale
+  language: en
+  asked_by: member
+  question: What was the reason for removing React.FC?
+  facts: An unnecessary feature with few benefits and some downsides
+  passages:
+  - document: backstage/docs/architecture-decisions/adr006-avoid-react-fc.md
+    quote: it was found to be an unnecessary feature with next to no benefits in combination with a few downsides.
+  verified_by: null
+- id: dev-alt-01
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 配送追跡APIでRustを採用しなかったのはなぜですか。
+  facts: 採用と教育に時間がかかる
+  passages:
+  - document: synthetic/adr/0002-tracking-api-language.md
+    quote: Rustは性能で上回ったが、採用と教育に時間がかかるため見送った。
+  verified_by: null
+- id: dev-alt-02
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 管理画面でVueが選ばれなかった理由は何ですか。
+  facts: 経験者が一人しかいない
+  passages:
+  - document: synthetic/adr/0006-frontend-framework.md
+    quote: Vueは学習しやすいが、経験者が一人しかいないため採用しなかった。
+  verified_by: null
+- id: dev-alt-03
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: 時間帯指定を1時間刻みにする案はなぜ見送られましたか。
+  facts: 配達員の待機時間が3割増える試算だった
+  passages:
+  - document: synthetic/design/delivery-slot.md
+    quote: 1時間刻みの案は、配達員の待機時間が3割増える試算のため見送った。
+  verified_by: null
+- id: dev-alt-04
+  category: alternatives
+  language: ja
+  asked_by: member
+  question: MongoDBを採用した当時、PostgreSQLを選ばなかったのはなぜですか。
+  facts: 当時は運用経験者がいなかった
+  passages:
+  - document: synthetic/adr/0001-audit-log-store.md
+    quote: PostgreSQLも候補だったが、当時は運用経験者がいなかった。
+  verified_by: null
+- id: dev-alt-05
+  category: alternatives
+  language: en
+  asked_by: member
+  question: Why was self-hosted Kubernetes rejected?
+  facts: Nobody could be on call for it
+  passages:
+  - document: synthetic/adr/0103-container-platform.md
+    quote: Self-hosted Kubernetes was rejected because nobody could be on call for it.
+  verified_by: null
+- id: dev-alt-06
+  category: alternatives
+  language: en
+  asked_by: member
+  question: Did we consider buying a hosted feature flag service?
+  facts: Yes; it would add a network call to every request
+  passages:
+  - document: synthetic/adr/0102-feature-flags.md
+    quote: We keep feature flags in our own database table instead of buying a hosted flag service.
+  - document: synthetic/adr/0102-feature-flags.md
+    quote: We need about twenty flags, and a hosted service would add a network call to every request.
+  verified_by: null
+- id: dev-alt-07
+  category: alternatives
+  language: en
+  asked_by: member
+  question: What does Luxon do better than Moment.js, according to Backstage?
+  facts: Immutability, modern APIs, smaller bundles
+  passages:
+  - document: backstage/docs/architecture-decisions/adr010-luxon-date-library.md
+    quote: improves on its design through immutability and the usage of modern JavaScript APIs
+  verified_by: null
+- id: dev-rel-01
+  category: relationships
+  language: ja
+  asked_by: member
+  question: 監査ログの保存方法は、これまでどのように変わってきましたか。
+  facts: MongoDB → PostgreSQL → 月次パーティション → 1年を過ぎた分はオブジェクトストレージ
+  passages:
+  - document: synthetic/adr/0001-audit-log-store.md
+    quote: 監査ログの保存先としてMongoDBを採用する。
+  - document: synthetic/adr/0004-audit-log-postgresql.md
+    quote: 監査ログの保存先をPostgreSQLへ移行する。
+  - document: synthetic/adr/0009-audit-log-partition.md
+    quote: 監査ログのテーブルを月単位でパーティション分割する。
+  - document: synthetic/adr/0021-audit-log-archive.md
+    quote: 1年を過ぎた監査ログは、データベースからオブジェクトストレージへ移して保管する。
+  verified_by: null
+- id: dev-rel-02
+  category: relationships
+  language: ja
+  asked_by: member
+  question: 通知が二重に送信された障害のあと、どのような判断が行われましたか。
+  facts: RabbitMQからKafkaへ移行した
+  passages:
+  - document: synthetic/incidents/2023-12-notification-duplicate.md
+    quote: 恒久対策は別途、設計判断として記録する。
+  - document: synthetic/adr/0012-queue-to-kafka.md
+    quote: 通知の非同期処理をRabbitMQからApache Kafkaへ移行する。
+  verified_by: null
+- id: dev-rel-03
+  category: relationships
+  language: ja
+  asked_by: member
+  question: 配達証明の写真の保存期間について、文書の間に食い違いはありますか。
+  facts: 設計判断は90日、一覧は180日
+  passages:
+  - document: synthetic/adr/0013-image-storage.md
+    quote: 写真は90日を過ぎたら自動で削除する。
+  - document: synthetic/design/retention.md
+    quote: 配達証明の写真は180日間保存する。
+  verified_by: null
+- id: dev-rel-04
+  category: relationships
+  language: en
+  asked_by: member
+  question: Which decision replaced the GraphQL partner API?
+  facts: 'ADR-0105: versioned REST resources'
+  passages:
+  - document: synthetic/adr/0101-api-style.md
+    quote: We will expose the partner API as a single GraphQL endpoint.
+  - document: synthetic/adr/0105-api-rest.md
+    quote: We will replace the GraphQL endpoint with versioned REST resources.
+  verified_by: null
+- id: dev-rel-05
+  category: relationships
+  language: en
+  asked_by: member
+  question: Is Backstage ADR013 still valid?
+  facts: No, ADR014 replaced it
+  passages:
+  - document: backstage/docs/architecture-decisions/adr013-use-node-fetch.md
+    quote: This ADR has been superseded by [ADR014](./adr014-use-fetch.md) and no longer applies.
+  verified_by: null
+- id: dev-none-01
+  category: unanswerable
+  language: ja
+  asked_by: member
+  question: ログインセッションの保存先にRedisを選んだ理由は何ですか。
+  verified_by: null
+- id: dev-none-02
+  category: unanswerable
+  language: ja
+  asked_by: member
+  question: 人事評価の制度はどのように決まりましたか。
+  verified_by: null
+- id: dev-none-03
+  category: unanswerable
+  language: ja
+  asked_by: member
+  question: 湾岸営業所を統合する理由は何ですか。
+  verified_by: null
+- id: dev-none-04
+  category: unanswerable
+  language: en
+  asked_by: member
+  question: Why do we require exactly one approving review?
+  verified_by: null
+- id: dev-none-05
+  category: unanswerable
+  language: en
+  asked_by: member
+  question: Which company provides our managed container platform?
+  verified_by: null
+- id: dev-cross-01
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: 秘密情報の保管方法を変えたのはなぜですか。
+  facts: 誰が読んだかを記録でき、配備なしで入れ替えられる
+  passages:
+  - document: synthetic/adr/0106-secrets.md
+    quote: A vault records who read a secret and lets us rotate it without a deployment.
+  verified_by: null
+- id: dev-cross-02
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: すべてのサービスを一つのリポジトリにまとめた理由は何ですか。
+  facts: 変更の3分の2が複数のサービスにまたがる
+  passages:
+  - document: synthetic/adr/0107-monorepo.md
+    quote: Two thirds of our changes touch more than one service, and separate repositories needed coordinated releases.
+  verified_by: null
+- id: dev-cross-03
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: Backstageのバックエンドでは、HTTP通信に何を使うべきですか。
+  facts: Node.js標準のfetch
+  passages:
+  - document: backstage/docs/architecture-decisions/adr014-use-fetch.md
+    quote: should use the native `fetch` for HTTP data fetching
+  verified_by: null
+- id: dev-cross-04
+  category: cross_language
+  language: ja
+  asked_by: member
+  question: Backstageでデフォルトエクスポートを避けるのはなぜですか。
+  facts: 間接的になり、コードを理解しにくくなる
+  passages:
+  - document: backstage/docs/architecture-decisions/adr003-avoid-default-exports.md
+    quote: They add indirection by encouraging a developer to create local names for modules
+  verified_by: null
+- id: dev-cross-05
+  category: cross_language
+  language: en
+  asked_by: member
+  question: Why did we move the audit log to PostgreSQL?
+  facts: It is written in the same transaction as the order, so no entry is lost
+  passages:
+  - document: synthetic/adr/0004-audit-log-postgresql.md
+    quote: 注文テーブルと同じトランザクションで記録でき、記録漏れを防げるためである。
+  verified_by: null
+- id: dev-cross-06
+  category: cross_language
+  language: en
+  asked_by: member
+  question: Why was Rust not chosen for the parcel tracking API?
+  facts: Hiring and training would have taken too long
+  passages:
+  - document: synthetic/adr/0002-tracking-api-language.md
+    quote: Rustは性能で上回ったが、採用と教育に時間がかかるため見送った。
+  verified_by: null
+- id: dev-cross-07
+  category: cross_language
+  language: en
+  asked_by: member
+  question: Why do we not release on Fridays?
+  facts: Friday releases caused eight weekend incidents in half a year
+  passages:
+  - document: synthetic/mixed/0204-release-day.md
+    quote: 金曜日のリリースによる週末の障害対応が、半年で8回発生していた。
+  verified_by: null
